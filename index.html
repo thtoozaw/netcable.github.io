@@ -2,16 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NetCrimp Pro: Wire the World — RJ45 Termination Simulator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>NetCrimp Pro: Wire the World — Hornbill Myanmar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
       --mat-bg: #11161d;
       --mat-grid: rgba(56, 189, 248, 0.06);
-      --panel-bg: #1a222d;
-      --border-subtle: rgba(148, 163, 184, 0.16);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
     }
 
     body {
@@ -19,7 +28,7 @@
       background-color: #0b0f14;
       color: #e2e8f0;
       user-select: none;
-      overflow-x: hidden;
+      touch-action: manipulation;
     }
 
     .font-mono-tech {
@@ -37,11 +46,11 @@
         linear-gradient(to right, var(--mat-grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--mat-grid) 1px, transparent 1px),
         radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.08), transparent 70%);
-      background-size: 28px 28px, 28px 28px, 100% 100%;
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+      background-size: 26px 26px, 26px 26px, 100% 100%;
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.75);
     }
 
-    /* Striped Wire Patterns */
+    /* Striped & Solid Cat6 Conductor Patterns */
     .wire-wo { background: repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 6px, #f97316 6px, #f97316 12px); }
     .wire-o  { background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); }
     .wire-wg { background: repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 6px, #16a34a 6px, #16a34a 12px); }
@@ -53,46 +62,53 @@
 
     /* Tactile Tool Button */
     .tool-btn {
-      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 4px 0 #090d12, 0 6px 14px rgba(0,0,0,0.45);
-    }
-    .tool-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 0 #090d12, 0 10px 18px rgba(0,0,0,0.55);
+      min-height: 44px;
+      transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 3px 0 #090d12, 0 5px 10px rgba(0,0,0,0.45);
     }
     .tool-btn:active:not(:disabled) {
       transform: translateY(2px);
-      box-shadow: 0 2px 0 #090d12;
+      box-shadow: 0 1px 0 #090d12;
     }
     .tool-btn.active-tool {
       border-color: #38bdf8;
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 4px 0 #090d12;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 3px 0 #090d12;
     }
 
-    /* Wire Slot Pill */
+    /* Touch-friendly Wire Slot Pill */
     .wire-slot {
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-    .wire-slot:hover {
-      transform: scale(1.02);
+      min-height: 46px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
     .wire-slot.selected-wire {
       box-shadow: 0 0 0 2px #facc15, 0 0 16px rgba(250, 204, 21, 0.45);
-      transform: scale(1.03);
+      background-color: rgba(250, 204, 21, 0.12);
+    }
+
+    /* Large Mobile Range Slider Thumb */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
     }
 
     /* LED Glows */
-    .led-green-on { background-color: #22c55e; box-shadow: 0 0 10px #22c55e, 0 0 20px rgba(34, 197, 94, 0.65); }
-    .led-red-on   { background-color: #ef4444; box-shadow: 0 0 10px #ef4444, 0 0 20px rgba(239, 68, 68, 0.65); }
-    .led-amber-on { background-color: #f59e0b; box-shadow: 0 0 10px #f59e0b, 0 0 20px rgba(245, 158, 11, 0.65); }
+    .led-green-on { background-color: #22c55e; box-shadow: 0 0 10px #22c55e, 0 0 18px rgba(34, 197, 94, 0.65); }
+    .led-red-on   { background-color: #ef4444; box-shadow: 0 0 10px #ef4444, 0 0 18px rgba(239, 68, 68, 0.65); }
+    .led-amber-on { background-color: #f59e0b; box-shadow: 0 0 10px #f59e0b, 0 0 18px rgba(245, 158, 11, 0.65); }
 
     @keyframes targetPulse {
-      0%, 100% { opacity: 0.65; }
+      0%, 100% { opacity: 0.75; }
       50% { opacity: 1; }
     }
     .animate-target {
-      animation: targetPulse 1.6s infinite ease-in-out;
+      animation: targetPulse 1.5s infinite ease-in-out;
     }
 
     @keyframes stormFlash {
@@ -104,6 +120,26 @@
     .storm-overlay {
       animation: stormFlash 7s infinite;
       pointer-events: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile Single-Pane View (< 900px) with 92px bottom scroll clearance */
+    @media (max-width: 900px) {
+      .mobile-tab-hidden {
+        display: none !important;
+      }
+      body {
+        padding-bottom: calc(92px + var(--safe-bottom));
+      }
+    }
+
+    /* Dynamic Viewport Modal Height */
+    .modal-sheet {
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Print Styles for Official Certificate */
@@ -137,262 +173,401 @@
 
   <!-- Hidden Print Container -->
   <div id="print-certificate-area" class="hidden">
-    <img id="print-certificate-img" alt="Master Cabler Certificate" />
+    <img id="print-certificate-img" alt="Hornbill Myanmar Master Cabler Certificate" />
   </div>
 
-  <!-- TOP TELEMETRY & WORK ORDER BAR -->
-  <header class="bg-[#131922] border-b border-slate-800 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 z-20">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20 border border-sky-400/30">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <!-- ======================================================================= -->
+  <!-- STICKY TOP TELEMETRY & WORK ORDER BAR                                   -->
+  <!-- ======================================================================= -->
+  <header class="bg-[#131922]/95 backdrop-blur border-b border-slate-800 px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-20 sticky top-0">
+    <!-- Brand & Technician Rank -->
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20 border border-sky-400/30 shrink-0">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 4h8m-4 4v5m-5-5h10a2 2 0 002-2V6a2 2 0 00-2-2H7a2 2 0 00-2 2v7a2 2 0 002 2z"/>
         </svg>
       </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="font-bold text-sm sm:text-lg tracking-tight text-white">NetCrimp <span class="text-sky-400">PRO</span></h1>
-          <span id="rank-badge" class="text-[10px] sm:text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Apprentice Tech</span>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-bold text-xs sm:text-base tracking-tight text-white truncate">NetCrimp <span class="text-sky-400">PRO</span></h1>
+          <span class="text-[9px] sm:text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Hornbill Myanmar</span>
         </div>
-        <p class="text-[11px] text-slate-400 hidden sm:block">Wire the World • <span id="header-tech-name" class="text-slate-200 font-medium">Alex Rivera</span></p>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
+          <span id="rank-badge" class="text-sky-300 font-mono-tech">Apprentice Tech</span> • <span id="header-tech-name" class="text-slate-200 font-medium">Alex Rivera</span>
+        </p>
       </div>
     </div>
 
-    <!-- Active Chapter / Work Order Spec Pill -->
-    <div class="flex items-center gap-2 sm:gap-4 bg-[#0d1218] border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-inner">
-      <div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-          <span id="wo-chapter-tag" class="text-amber-400 font-mono-tech">CHAPTER 1/6</span> • <span id="wo-number" class="text-sky-400 font-mono-tech">#WO-101</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="wo-title" class="text-xs sm:text-sm font-bold text-white">Bayside Dental Clinic</span>
-          <span id="wo-ends-badge" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">1 END</span>
-        </div>
-      </div>
-      <div class="h-7 w-px bg-slate-800"></div>
-      <div class="text-right">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400">Target Spec</div>
-        <div id="wo-spec-detail" class="text-xs font-mono-tech font-bold text-emerald-400">END A: T568B</div>
-      </div>
-    </div>
-
-    <!-- Score, Timer, Campaign Map & Certificate Controls -->
-    <div class="flex items-center gap-1.5 sm:gap-2.5">
-      <div class="hidden lg:flex items-center gap-3 bg-[#0d1218] px-3 py-1.5 rounded-xl border border-slate-800 font-mono-tech text-xs">
+    <!-- Compact Score, Timer, Sound, Map & Certificate Controls -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 bg-[#0d1218] px-2 sm:px-2.5 py-1.5 rounded-xl border border-slate-800 font-mono-tech text-[11px] sm:text-xs">
         <div>
-          <span class="text-slate-400">SCORE</span>
-          <span id="score-display" class="ml-1 font-bold text-amber-400">0</span>
+          <span class="text-slate-400 hidden sm:inline">PTS </span>
+          <span id="score-display" class="font-bold text-amber-400">0</span>
         </div>
-        <div class="h-4 w-px bg-slate-800"></div>
-        <div>
-          <span class="text-slate-400">TIME</span>
-          <span id="timer-display" class="ml-1 font-bold text-sky-300">00:00</span>
+        <div class="h-3 w-px bg-slate-800"></div>
+        <div id="timer-box">
+          <span id="timer-display" class="font-bold text-sky-300">00:00</span>
         </div>
       </div>
 
-      <button onclick="openCampaignMap()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
+      <button id="mute-toggle-btn" onclick="toggleAudioMute()" class="min-h-[38px] min-w-[38px] px-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center transition" title="Toggle Sound Effects">
+        🔊
+      </button>
+
+      <button onclick="openCampaignMap()" class="min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 transition">
         <span>🗺️</span>
-        <span class="hidden sm:inline">Campaign Map</span>
+        <span class="hidden sm:inline">Map</span>
       </button>
 
-      <button id="header-cert-btn" onclick="openCertificateModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 transition" title="View & Download Official Completion Certificate">
+      <button id="header-cert-btn" onclick="openCertificateModal()" class="min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 flex items-center gap-1 transition" title="Completion Certificate">
         <span>🏅</span>
-        <span id="header-cert-label">Certificate</span>
+        <span class="hidden sm:inline">Cert</span>
       </button>
+    </div>
 
-      <button onclick="togglePinoutModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 flex items-center gap-1 transition">
-        <span>📋</span>
-        <span class="hidden sm:inline">Pinouts</span>
-      </button>
+    <!-- Full-Width Active Chapter / Work Order Strip on Narrow Phones -->
+    <div class="w-full lg:w-auto lg:order-2 flex items-center justify-between gap-2 bg-[#0d1218] border border-slate-800 rounded-xl px-2.5 py-1.5">
+      <div class="min-w-0">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1.5">
+          <span id="wo-chapter-tag" class="text-amber-400 font-mono-tech">CH 1/6</span>
+          <span>•</span>
+          <span id="wo-number" class="text-sky-400 font-mono-tech">#WO-101</span>
+          <span id="wo-ends-badge" class="text-[9px] font-mono-tech px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">1 END</span>
+        </div>
+        <div id="wo-title" class="text-xs sm:text-sm font-bold text-white truncate">Bayside Dental Clinic</div>
+      </div>
+      <div class="text-right shrink-0 pl-2 border-l border-slate-800">
+        <div class="text-[9px] uppercase tracking-wider text-slate-400">Target Spec</div>
+        <div id="wo-spec-detail" class="text-[11px] sm:text-xs font-mono-tech font-bold text-emerald-400">END A: T568B</div>
+      </div>
     </div>
   </header>
 
-  <!-- LIVE FIELD RADIO COMMS TICKER -->
-  <div class="bg-[#0e1520] border-b border-slate-800/90 px-4 py-2">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+  <!-- ======================================================================= -->
+  <!-- DESKTOP LIVE RADIO COMMS STRIP (Hidden on Phone; Phone uses Comms Tab)  -->
+  <!-- ======================================================================= -->
+  <div class="hidden min-[901px]:block bg-[#0e1520] border-b border-slate-800/90 px-4 py-2">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div id="comms-avatar" class="w-9 h-9 rounded-full bg-slate-800 border border-sky-500/40 flex items-center justify-center shrink-0 overflow-hidden">
-          <!-- Character SVG injected -->
-        </div>
+        <div id="comms-avatar" class="w-9 h-9 rounded-full bg-slate-800 border border-sky-500/40 flex items-center justify-center shrink-0 overflow-hidden"></div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span id="comms-speaker" class="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-sky-400">MR. AUNG KYAW SOE • SENIOR FIELD LEAD</span>
             <span id="hazard-pill" class="hidden text-[10px] font-mono-tech px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">⚡ 90W PoE++ LIVE LINE</span>
           </div>
-          <p id="comms-message" class="text-xs text-slate-200 truncate sm:whitespace-normal">"Welcome to Hornbill Myanmar! Let's get Bayside Dental's exam room back online cleanly."</p>
-        </div>
-      </div>
-
-      <button onclick="openBriefingModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-mono-tech text-slate-300 border border-slate-700 transition">
-        Dispatch Brief
-      </button>
-    </div>
-  </div>
-
-  <!-- PROGRESS STEPPER BAR -->
-  <div class="bg-[#0f141c] border-b border-slate-800/90 px-4 py-2">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 overflow-x-auto">
-      <div class="flex items-center gap-1.5 sm:gap-2 text-xs font-medium min-w-max" id="step-indicators">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- End Selector for Dual-End Jobs -->
-      <div id="end-switcher" class="hidden items-center gap-1.5 bg-slate-900 p-1 rounded-lg border border-slate-700/80 text-xs">
-        <span class="text-slate-400 px-1.5 font-mono-tech">CABLE END:</span>
-        <span id="end-a-pill" class="px-2 py-0.5 rounded font-mono-tech font-bold bg-sky-500 text-slate-950">END A</span>
-        <span id="end-b-pill" class="px-2 py-0.5 rounded font-mono-tech text-slate-400">END B</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN WORKBENCH AREA -->
-  <main id="main-workbench" class="flex-1 esd-mat relative flex flex-col justify-between p-3 sm:p-5 overflow-hidden">
-    <!-- Storm Lightning Overlay (Active in Chapter 4) -->
-    <div id="storm-fx" class="hidden fixed inset-0 bg-sky-200 storm-overlay z-10"></div>
-
-    <!-- Status Banner / Contextual Coaching Prompt -->
-    <div class="max-w-5xl w-full mx-auto mb-3 flex flex-col sm:flex-row items-center justify-between gap-2 bg-[#161e29]/90 backdrop-blur border border-slate-700/70 rounded-xl px-4 py-2.5 shadow-lg z-10">
-      <div class="flex items-center gap-3">
-        <span id="step-badge" class="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 font-mono-tech text-xs font-bold">STEP 1/6</span>
-        <div>
-          <h2 id="instruction-title" class="text-sm sm:text-base font-bold text-white">Strip Outer Cat6 Jacket</h2>
-          <p id="instruction-desc" class="text-xs text-slate-300">Select the <span class="text-amber-300 font-semibold">Rotary Cable Stripper</span> and click on the cable jacket at the target cut mark.</p>
+          <p id="comms-message" class="text-xs text-slate-200 truncate">"Welcome to Hornbill Myanmar Field Operations! Let's get Bayside Dental back online cleanly."</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="resetCurrentCable()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-700/60 text-xs font-medium transition">
-          Scrap &amp; Cut Fresh End
+        <button onclick="toggleProMode()" id="pro-mode-btn" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-mono-tech text-emerald-300 border border-slate-700 transition">
+          Mode: Training
+        </button>
+        <button onclick="openBriefingModal()" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-mono-tech text-slate-300 border border-slate-700 transition">
+          Dispatch Brief
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- INTERACTIVE WORKSPACE STAGE -->
-    <div id="workbench-stage" class="max-w-5xl w-full mx-auto flex-1 flex flex-col items-center justify-center relative my-1 z-10">
-      <div id="cable-assembly-container" class="w-full bg-[#131a24]/85 border border-slate-800/90 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
-        <!-- Ruler Overlay at Top -->
-        <div class="w-full h-6 border-b border-slate-700/70 mb-4 flex items-end justify-between px-4 text-[10px] font-mono-tech text-slate-500 select-none">
-          <span>0.0"</span>
-          <span>0.5"</span>
-          <span>1.0"</span>
-          <span class="text-sky-400/80">1.25" (STRIP LINE)</span>
-          <span>1.75"</span>
-          <span>2.25"</span>
-          <span>2.75" (TIP)</span>
+  <!-- ======================================================================= -->
+  <!-- MAIN WORKSPACE (Single-Pane on Mobile <900px, 12-Col Grid on Desktop)   -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 min-[901px]:grid-cols-12 gap-3 p-2.5 sm:p-4">
+
+    <!-- ===================================================================== -->
+    <!-- PANE 1: WORKBENCH (Active Default on Phone)                           -->
+    <!-- ===================================================================== -->
+    <section id="pane-workbench" class="min-[901px]:col-span-8 flex flex-col gap-2.5 min-w-0">
+
+      <!-- Compact Inline Quick-Reference Pinout Bar (Always visible on Phone!) -->
+      <div class="bg-[#131a24] border border-slate-800 rounded-xl px-2.5 py-2 flex flex-wrap items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-mono-tech uppercase text-slate-400 font-bold">Ref:</span>
+          <span id="inline-target-std" class="text-xs font-mono-tech font-extrabold text-emerald-400">T568B</span>
+        </div>
+        <div id="inline-pinout-swatches" class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+          <!-- Populated dynamically with Pins 1–8 color swatches -->
+        </div>
+      </div>
+
+      <!-- Progress Stepper & Dual-End Switcher -->
+      <div class="bg-[#0f141c] border border-slate-800/90 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1 text-[11px] font-medium min-w-max" id="step-indicators"></div>
+
+        <div id="end-switcher" class="hidden items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700/80 text-[11px] shrink-0">
+          <span id="end-a-pill" class="px-2 py-0.5 rounded font-mono-tech font-bold bg-sky-500 text-slate-950">END A</span>
+          <span id="end-b-pill" class="px-2 py-0.5 rounded font-mono-tech text-slate-400">END B</span>
+        </div>
+      </div>
+
+      <!-- ESD Workbench Stage -->
+      <div id="main-workbench" class="flex-1 esd-mat border border-slate-800/90 rounded-2xl p-3 sm:p-5 relative flex flex-col justify-between overflow-hidden shadow-2xl">
+        <!-- Storm Lightning Overlay (Chapter 4) -->
+        <div id="storm-fx" class="hidden fixed inset-0 bg-sky-200 storm-overlay z-10"></div>
+
+        <!-- Contextual Coaching Banner -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-[#161e29]/95 backdrop-blur border border-slate-700/70 rounded-xl px-3 py-2.5 shadow-lg z-10 mb-3">
+          <div class="flex items-start gap-2 min-w-0">
+            <span id="step-badge" class="px-2 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 font-mono-tech text-[10px] sm:text-[11px] font-bold shrink-0 mt-0.5">STEP 1/6</span>
+            <div class="min-w-0">
+              <h2 id="instruction-title" class="text-sm sm:text-base font-bold text-white leading-snug">Strip Outer Cat6 Jacket</h2>
+              <p id="instruction-desc" class="text-xs text-slate-300 leading-relaxed">Select the <span class="text-amber-300 font-semibold">Jacket Stripper</span> and tap the glowing strip mark.</p>
+            </div>
+          </div>
+
+          <button onclick="resetCurrentCable()" class="min-h-[38px] px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-semibold shrink-0 self-end sm:self-center">
+            Scrap &amp; Retry
+          </button>
         </div>
 
-        <!-- DYNAMIC VISUAL VIEWPORT -->
-        <div id="visual-bench-content" class="min-h-[250px] sm:min-h-[285px] flex flex-col items-center justify-center relative">
+        <!-- Dynamic Interactive Cable Viewport -->
+        <div id="visual-bench-content" class="min-h-[245px] sm:min-h-[280px] flex-1 flex flex-col items-center justify-center relative z-10 w-full">
           <!-- Injected by renderWorkbench() -->
         </div>
 
-        <!-- Blade Depth / Stripper Calibration Bar (Visible in Step 1) -->
-        <div id="stripper-calibration" class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-center gap-4">
-          <div class="flex items-center gap-2 text-xs">
-            <span class="text-slate-400 font-medium">Blade Depth:</span>
-            <input id="blade-depth-slider" type="range" min="1" max="10" value="5" class="w-32 sm:w-44 accent-sky-400 cursor-pointer" oninput="updateBladeDepthLabel(this.value)">
-            <span id="blade-depth-val" class="font-mono-tech text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">5 — Optimal (Jacket Only)</span>
+        <!-- Blade Depth Calibration Bar (Step 1: Touch - / + Buttons + Large Slider) -->
+        <div id="stripper-calibration" class="mt-3 pt-3 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-2.5 z-10 bg-[#111722]/95 rounded-xl p-3">
+          <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+            <span class="text-xs text-slate-300 font-semibold">Blade Depth:</span>
+            <div class="flex items-center gap-2">
+              <button onclick="adjustBladeDepth(-1)" aria-label="Decrease Blade Depth" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xl flex items-center justify-center active:scale-95">−</button>
+              <input id="blade-depth-slider" type="range" min="1" max="10" value="5" class="w-28 sm:w-36 accent-sky-400 cursor-pointer" oninput="updateBladeDepthLabel(this.value)">
+              <button onclick="adjustBladeDepth(1)" aria-label="Increase Blade Depth" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xl flex items-center justify-center active:scale-95">+</button>
+            </div>
           </div>
-          <div id="calibration-tip" class="text-[11px] text-slate-400">
-            Tip: Depth <span class="text-slate-200 font-mono-tech">4–6</span> scores cleanly. <span class="text-rose-400 font-mono-tech">8+</span> nicks copper insulation!
-          </div>
+          <span id="blade-depth-val" class="font-mono-tech text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-center w-full sm:w-auto">5 — Optimal (Jacket Only)</span>
         </div>
       </div>
-    </div>
 
-    <!-- BOTTOM TECHNICIAN TOOLBELT -->
-    <div class="max-w-5xl w-full mx-auto mt-3 z-10">
-      <div class="bg-[#141b24]/95 border border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-xl flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2" id="toolbelt-buttons">
-          <button id="tool-stripper" onclick="selectTool('stripper')" class="tool-btn active-tool flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
+      <!-- Touch-Friendly Technician Toolbelt -->
+      <div class="bg-[#141b24]/95 border border-slate-800 rounded-2xl p-2.5 shadow-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5" id="toolbelt-buttons">
+          <button id="tool-stripper" onclick="selectTool('stripper')" class="tool-btn active-tool shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-semibold text-white">
             <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">✂</span>
-            <span>1. Jacket Stripper</span>
+            <span>1. Strip</span>
           </button>
 
-          <button id="tool-untwist" onclick="selectTool('untwist')" class="tool-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
+          <button id="tool-untwist" onclick="selectTool('untwist')" class="tool-btn shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-semibold text-white">
             <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center">🖐</span>
-            <span>2. Untwist &amp; Order</span>
+            <span>2. Order</span>
           </button>
 
-          <button id="tool-cutter" onclick="selectTool('cutter')" class="tool-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
+          <button id="tool-cutter" onclick="selectTool('cutter')" class="tool-btn shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-semibold text-white">
             <span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center">📐</span>
-            <span>3. Flush Cutters</span>
+            <span>3. Trim</span>
           </button>
 
-          <button id="tool-plug" onclick="selectTool('plug')" class="tool-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
+          <button id="tool-plug" onclick="selectTool('plug')" class="tool-btn shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-semibold text-white">
             <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">🔌</span>
-            <span>4. RJ45 Plug</span>
+            <span>4. Plug</span>
           </button>
 
-          <button id="tool-crimper" onclick="selectTool('crimper')" class="tool-btn flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold text-white">
+          <button id="tool-crimper" onclick="selectTool('crimper')" class="tool-btn shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-semibold text-white">
             <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">⚡</span>
-            <span>5. Ratchet Crimper</span>
+            <span>5. Crimp</span>
           </button>
         </div>
 
-        <div id="primary-action-area" class="flex items-center gap-2"></div>
+        <div id="primary-action-area" class="flex items-center justify-end shrink-0"></div>
       </div>
-    </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANE 2: TIA/EIA-568 PINOUT REFERENCE GUIDE (Tab 2 on Mobile)          -->
+    <!-- ===================================================================== -->
+    <aside id="pane-pinouts" class="mobile-tab-hidden min-[901px]:col-span-4 flex flex-col gap-3 min-w-0">
+      <div class="bg-[#131a24] border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">TIA/EIA-568 Wiring Standards</h3>
+            <p class="text-[11px] text-slate-400">Pin 1 = Left (Gold Contacts Up, Clip Away)</p>
+          </div>
+          <span class="text-lg">📋</span>
+        </div>
+
+        <div class="space-y-3">
+          <!-- T568B Card -->
+          <div class="bg-[#0d1219] border border-emerald-500/30 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-xs text-emerald-400">T568B Standard (Commercial)</span>
+              <span class="text-[10px] font-mono-tech text-slate-400">Pins 1–8</span>
+            </div>
+            <ol class="space-y-1 text-xs font-mono-tech" id="guide-t568b-list"></ol>
+          </div>
+
+          <!-- T568A Card -->
+          <div class="bg-[#0d1219] border border-sky-500/30 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-xs text-sky-400">T568A Standard (Municipal/Gov)</span>
+              <span class="text-[10px] font-mono-tech text-slate-400">Pins 1–8</span>
+            </div>
+            <ol class="space-y-1 text-xs font-mono-tech" id="guide-t568a-list"></ol>
+          </div>
+        </div>
+
+        <div class="mt-3 bg-amber-500/10 border border-amber-500/25 rounded-xl p-2.5 text-[11px] text-amber-200">
+          <strong>Crossover Trunk Rule:</strong> Wire <strong>End A = T568A</strong> and <strong>End B = T568B</strong> to cross TX/RX pairs (1–2 ↔ 3–6).
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- PANE 3: COMMS & STATS (Tab 3 on Mobile <900px)                        -->
+    <!-- ===================================================================== -->
+    <aside id="pane-comms" class="mobile-tab-hidden min-[901px]:hidden flex flex-col gap-3 min-w-0">
+      <div class="bg-[#131a24] border border-slate-800 rounded-2xl p-4 shadow-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Hornbill Myanmar Field Radio</h3>
+            <p class="text-[11px] text-slate-400">Supervisor Guidance &amp; Career Telemetry</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-mono-tech text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-full border border-emerald-500/30">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
+          </span>
+        </div>
+
+        <!-- Active Speaker Card -->
+        <div class="bg-[#0d1219] border border-slate-800 rounded-xl p-3.5 flex items-start gap-3">
+          <div id="mobile-comms-avatar" class="w-12 h-12 rounded-xl bg-slate-800 border border-sky-500/40 shrink-0 overflow-hidden"></div>
+          <div class="min-w-0">
+            <div id="mobile-comms-speaker" class="text-xs font-mono-tech font-bold text-sky-400">MR. AUNG KYAW SOE</div>
+            <p id="mobile-comms-message" class="text-xs text-slate-200 mt-1 leading-relaxed">"Welcome to Hornbill Myanmar Field Operations!"</p>
+          </div>
+        </div>
+
+        <!-- Mode & Dispatch Actions -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="toggleProMode()" id="mobile-pro-mode-btn" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono-tech font-semibold text-emerald-300">
+            Mode: Training
+          </button>
+          <button onclick="openBriefingModal()" class="min-h-[44px] px-3 py-2 rounded-xl bg-sky-500/20 border border-sky-500/40 text-xs font-semibold text-sky-300">
+            Dispatch Brief
+          </button>
+        </div>
+
+        <!-- Career Stats Card -->
+        <div class="grid grid-cols-3 gap-2 bg-[#0d1219] border border-slate-800 rounded-xl p-3 text-center">
+          <div>
+            <div class="text-[10px] font-mono-tech text-slate-400">CERTIFIED</div>
+            <div id="stat-certified-count" class="text-sm font-bold text-emerald-400 font-mono-tech">0 / 6</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono-tech text-slate-400">STREAK</div>
+            <div id="stat-streak-count" class="text-sm font-bold text-amber-400 font-mono-tech">0x</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono-tech text-slate-400">ACCURACY</div>
+            <div id="stat-accuracy-pct" class="text-sm font-bold text-sky-400 font-mono-tech">100%</div>
+          </div>
+        </div>
+
+        <!-- Hornbill Myanmar Leadership Roster -->
+        <div class="bg-[#0d1219] border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="text-[11px] font-mono-tech uppercase text-amber-400 font-bold">Hornbill Myanmar Command</div>
+          <div class="flex items-center gap-2.5">
+            <div id="roster-aung-svg" class="w-10 h-10 rounded-lg overflow-hidden border border-slate-700 shrink-0"></div>
+            <div>
+              <div class="text-xs font-bold text-white">Mr. Aung Kyaw Soe</div>
+              <div class="text-[11px] text-slate-400">Senior Field Lead &amp; Chief Instructor</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div id="roster-tin-svg" class="w-10 h-10 rounded-lg overflow-hidden border border-slate-700 shrink-0"></div>
+            <div>
+              <div class="text-xs font-bold text-white">Mr. Tin Htoo Zaw</div>
+              <div class="text-[11px] text-slate-400">Director of Engineering &amp; Chief Network Architect</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
   </main>
 
+  <!-- ======================================================================= -->
+  <!-- FIXED BOTTOM MOBILE NAVIGATION BAR (< 900px)                            -->
+  <!-- ======================================================================= -->
+  <nav class="min-[901px]:hidden fixed bottom-0 inset-x-0 bg-[#111722]/95 backdrop-blur-md border-t border-slate-800 z-30 px-2 pt-1.5" style="padding-bottom: calc(8px + var(--safe-bottom));">
+    <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
+      <button id="mob-tab-workbench" onclick="switchMobileTab('workbench')" class="min-h-[48px] rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+        <span>🔧</span>
+        <span>Workbench</span>
+      </button>
+
+      <button id="mob-tab-pinouts" onclick="switchMobileTab('pinouts')" class="min-h-[48px] rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <span>📋</span>
+        <span>Pinout Guide</span>
+      </button>
+
+      <button id="mob-tab-comms" onclick="switchMobileTab('comms')" class="relative min-h-[48px] rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <span id="comms-unread-dot" class="hidden absolute top-1.5 right-6 w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+        <span>📻</span>
+        <span>Comms &amp; Stats</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- TOAST NOTIFICATION BANNER -->
-  <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+  <div id="toast-container" class="fixed bottom-24 min-[901px]:bottom-10 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92vw] max-w-md"></div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 1: DISPATCH BRIEFING & TECHNICIAN IDENTITY REGISTRATION           -->
+  <!-- MODAL 1: DISPATCH BRIEFING & TECHNICIAN CREDENTIAL PROFILE              -->
   <!-- ======================================================================= -->
-  <div id="briefing-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-40 flex items-center justify-center p-4">
-    <div class="bg-[#151d28] border border-slate-700/90 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl overflow-y-auto max-h-[92vh]">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <div class="flex items-center gap-2.5">
+  <div id="briefing-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-40 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-[#151d28] border border-slate-700/90 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl modal-sheet">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3.5">
+        <div class="flex items-center gap-2">
           <span class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-mono-tech text-xs font-bold" id="brief-chapter-badge">CHAPTER 1 OF 6</span>
           <span class="text-xs font-mono-tech text-slate-400" id="brief-wo-id">#WO-101</span>
         </div>
-        <button onclick="closeBriefingModal()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">Skip Brief ✕</button>
+        <button onclick="closeBriefingModal()" class="min-h-[38px] text-xs text-slate-300 hover:text-white px-3 py-1 rounded-lg bg-slate-800 border border-slate-700">Skip ✕</button>
       </div>
 
-      <!-- Technician Profile Input Bar (Always accessible on Dispatch) -->
-      <div class="bg-[#0d1219] border border-slate-800 rounded-xl p-3.5 mb-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-400 font-bold">🪪 Field Technician Credential Profile</span>
-          <span class="text-[10px] text-slate-400">Appears on your Official Completion Certificate</span>
+      <!-- Technician Profile Input Bar -->
+      <div class="bg-[#0d1219] border border-slate-800 rounded-xl p-3 mb-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+          <span class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-400 font-bold">🪪 Hornbill Myanmar Technician Profile</span>
+          <span class="text-[10px] text-slate-400">Printed on your Completion Certificate</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Technician Full Name</label>
             <input id="brief-name-input" type="text" maxlength="34" placeholder="Enter your full name..."
               oninput="syncTechnicianIdentity(this.value, null)"
-              class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm font-semibold text-white" />
+              class="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm font-semibold text-white" />
           </div>
           <div>
-            <label class="block text-[11px] text-slate-400 mb-1">Field Callsign / Badge ID</label>
-            <input id="brief-badge-input" type="text" maxlength="20" placeholder="NCP-2026-8842"
+            <label class="block text-[11px] text-slate-400 mb-1">Callsign / Badge ID</label>
+            <input id="brief-badge-input" type="text" maxlength="20" placeholder="HM-2026-8842"
               oninput="syncTechnicianIdentity(null, this.value)"
-              class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm font-mono-tech text-sky-300" />
+              class="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm font-mono-tech text-sky-300" />
           </div>
         </div>
       </div>
 
       <!-- Story Dispatch Content -->
-      <div class="flex flex-col sm:flex-row items-start gap-4 bg-[#101620] border border-slate-800/90 rounded-xl p-4 mb-4">
-        <div id="brief-portrait" class="w-16 h-16 rounded-2xl bg-slate-800 border-2 border-sky-500/40 shrink-0 overflow-hidden flex items-center justify-center"></div>
-        <div class="flex-1">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <h3 id="brief-title" class="text-lg font-extrabold text-white">Bayside Dental Clinic</h3>
-            <span id="brief-spec-pill" class="text-xs font-mono-tech font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">END A: T568B</span>
+      <div class="flex flex-col sm:flex-row items-start gap-3.5 bg-[#101620] border border-slate-800/90 rounded-xl p-3.5 mb-4">
+        <div id="brief-portrait" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-800 border-2 border-sky-500/40 shrink-0 overflow-hidden flex items-center justify-center"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+            <h3 id="brief-title" class="text-base sm:text-lg font-extrabold text-white">Bayside Dental Clinic</h3>
+            <span id="brief-spec-pill" class="text-xs font-mono-tech font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">END A: T568B</span>
           </div>
-          <div id="brief-speaker-role" class="text-xs font-mono-tech text-sky-400 mb-2">DISPATCHER: MR. AUNG KYAW SOE (SENIOR FIELD LEAD / CHIEF INSTRUCTOR)</div>
+          <div id="brief-speaker-role" class="text-[11px] font-mono-tech text-sky-400 mb-2">MR. AUNG KYAW SOE — SENIOR FIELD LEAD</div>
           <p id="brief-story" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
-          <div id="brief-hazard-box" class="hidden mt-3 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200"></div>
+          <div id="brief-hazard-box" class="hidden mt-2.5 p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200"></div>
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-3">
-        <button onclick="openCampaignMap()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
-          🗺️ View All Chapters
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <button onclick="openCampaignMap()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
+          🗺️ Campaign Map &amp; Sandbox
         </button>
-        <button onclick="closeBriefingModal()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/25">
-          Accept Dispatch &amp; Start Bench →
+        <button onclick="closeBriefingModal()" class="min-h-[46px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-sky-500/25">
+          Accept Dispatch &amp; Start →
         </button>
       </div>
     </div>
@@ -401,100 +576,58 @@
   <!-- ======================================================================= -->
   <!-- MODAL 2: CAMPAIGN MAP & FREE PLAY SANDBOX                                -->
   <!-- ======================================================================= -->
-  <div id="campaign-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-40 hidden items-center justify-center p-4">
-    <div class="bg-[#151d28] border border-slate-700 rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <div id="campaign-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-40 hidden items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-[#151d28] border border-slate-700 rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl modal-sheet">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
         <div>
-          <h3 class="text-lg font-extrabold text-white">Wire the World — Campaign Dispatch Map</h3>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Hornbill Myanmar — Dispatch Campaign Map</h3>
           <p class="text-xs text-slate-400">Complete all 6 chapters to unlock your Official Master Cabler Certificate.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="openCertificateModal()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1.5">
+          <button onclick="openCertificateModal()" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1.5">
             <span>🏅</span>
-            <span>View Certificate</span>
+            <span>Certificate</span>
           </button>
-          <button onclick="closeCampaignMap()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
+          <button onclick="closeCampaignMap()" class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
         </div>
       </div>
 
-      <div id="campaign-chapter-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="campaign-chapter-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4"></div>
 
       <!-- Free Play Sandbox Bar -->
-      <div class="bg-[#0d1219] border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="bg-[#0d1219] border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <div class="text-xs font-bold text-sky-400 uppercase font-mono-tech">🛠️ Free Play Workbench Sandbox</div>
-          <p class="text-xs text-slate-400">Practice any wiring standard without timers or story pressure.</p>
+          <p class="text-xs text-slate-400">Practice any wiring standard freely at your own pace.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="startSandboxOrder('T568B', ['T568B'])" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-emerald-300 border border-slate-700">T568B Patch</button>
-          <button onclick="startSandboxOrder('T568A', ['T568A'])" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-sky-300 border border-slate-700">T568A Patch</button>
-          <button onclick="startSandboxOrder('Crossover', ['T568A', 'T568B'])" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-amber-300 border border-slate-700">Crossover (A↔B)</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- MODAL 3: PINOUT REFERENCE GUIDE                                         -->
-  <!-- ======================================================================= -->
-  <div id="pinout-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-    <div class="bg-[#161e29] border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <div>
-          <h3 class="text-lg font-bold text-white">TIA/EIA-568 RJ45 Wiring Standards</h3>
-          <p class="text-xs text-slate-400">Pin 1 is on the LEFT when viewing the RJ45 plug with gold pins facing UP and clip facing AWAY.</p>
-        </div>
-        <button onclick="togglePinoutModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-[#0f141c] border border-slate-800 rounded-xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-sm text-sky-400">T568A Standard</span>
-            <span class="text-[10px] font-mono-tech text-slate-400">Residential / Gov</span>
-          </div>
-          <ol class="space-y-1.5 text-xs font-mono-tech" id="guide-t568a-list"></ol>
-        </div>
-
-        <div class="bg-[#0f141c] border border-slate-800 rounded-xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-sm text-emerald-400">T568B Standard</span>
-            <span class="text-[10px] font-mono-tech text-slate-400">Commercial Default</span>
-          </div>
-          <ol class="space-y-1.5 text-xs font-mono-tech" id="guide-t568b-list"></ol>
-        </div>
-      </div>
-
-      <div class="mt-4 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-xs text-amber-200 flex items-start gap-2.5">
-        <span class="text-base">⚡</span>
-        <div>
-          <strong>Crossover Cable Spec:</strong> Terminate <strong>End A as T568A</strong> and <strong>End B as T568B</strong> (swaps TX and RX pairs 1–2 with 3–6).
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button onclick="startSandboxOrder('T568B', ['T568B'])" class="min-h-[42px] flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-emerald-300 border border-slate-700">T568B</button>
+          <button onclick="startSandboxOrder('T568A', ['T568A'])" class="min-h-[42px] flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-sky-300 border border-slate-700">T568A</button>
+          <button onclick="startSandboxOrder('Crossover', ['T568A', 'T568B'])" class="min-h-[42px] flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono-tech text-amber-300 border border-slate-700">Crossover</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 4: WORK ORDER COMPLETE / REPORT MODAL                             -->
+  <!-- MODAL 3: WORK ORDER COMPLETE / REPORT MODAL                             -->
   <!-- ======================================================================= -->
-  <div id="result-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-[#161e29] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center">
+  <div id="result-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#161e29] border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center modal-sheet">
       <div id="result-icon" class="w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-3xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">✓</div>
-      <h3 id="result-title" class="text-xl font-extrabold text-white">Certification Passed!</h3>
-      <p id="result-subtitle" class="text-xs text-slate-400 mt-1">Fluke Continuity &amp; Wiremap Verified 100%.</p>
+      <h3 id="result-title" class="text-lg sm:text-xl font-extrabold text-white">Certification Passed!</h3>
+      <p id="result-subtitle" class="text-xs text-slate-400 mt-1">Continuity &amp; Wiremap Verified 100%.</p>
 
       <div id="result-breakdown" class="my-4 bg-[#0e131a] border border-slate-800 rounded-xl p-3.5 text-left space-y-2 text-xs font-mono-tech"></div>
 
-      <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
-        <button id="result-retry-btn" onclick="retryCurrentOrder()" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 mt-5">
+        <button id="result-retry-btn" onclick="retryCurrentOrder()" class="hidden min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700">
           Re-Terminate Cable
         </button>
-        <button id="result-cert-btn" onclick="closeResultAndOpenCert()" class="hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/25">
+        <button id="result-cert-btn" onclick="closeResultAndOpenCert()" class="hidden min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/25">
           🏅 Claim Official Certificate
         </button>
-        <button id="result-next-btn" onclick="nextWorkOrder()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25">
+        <button id="result-next-btn" onclick="nextWorkOrder()" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-sky-500/25">
           Next Chapter →
         </button>
       </div>
@@ -502,80 +635,74 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 5: OFFICIAL MASTER CABLER COMPLETION CERTIFICATE (CANVAS + SHARE) -->
+  <!-- MODAL 4: OFFICIAL MASTER CABLER COMPLETION CERTIFICATE (CANVAS + SHARE) -->
   <!-- ======================================================================= -->
-  <div id="certificate-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-[#131a24] border border-slate-700/90 rounded-2xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl my-auto">
+  <div id="certificate-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden items-center justify-center p-2.5 sm:p-5">
+    <div class="bg-[#131a24] border border-slate-700/90 rounded-2xl max-w-5xl w-full p-3.5 sm:p-6 shadow-2xl modal-sheet">
 
       <!-- Modal Top Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5 mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">🏅</div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-base sm:text-lg font-extrabold text-white">Official Master Cabler Certification</h3>
+      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3 mb-3.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl shrink-0">🏅</div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 class="text-sm sm:text-lg font-extrabold text-white truncate">Hornbill Myanmar Master Cabler Certificate</h3>
               <span id="cert-status-badge" class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">VERIFIED CREDENTIAL</span>
             </div>
-            <p class="text-xs text-slate-400">Personalize your name below — the high-resolution certificate updates live in real time.</p>
+            <p class="text-[11px] sm:text-xs text-slate-400">Customize your name below — updates live on the high-resolution certificate.</p>
           </div>
         </div>
-        <button onclick="closeCertificateModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+        <button onclick="closeCertificateModal()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold shrink-0">✕</button>
       </div>
 
       <!-- Live Customization Controls -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#0c1118] border border-slate-800 rounded-xl p-3.5 mb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-[#0c1118] border border-slate-800 rounded-xl p-3 mb-3.5">
         <div class="sm:col-span-2">
-          <label class="block text-[11px] font-mono-tech uppercase text-amber-400 mb-1">Recipient Full Name (Live Preview)</label>
+          <label class="block text-[10px] font-mono-tech uppercase text-amber-400 mb-1">Recipient Full Name (Live Preview)</label>
           <input id="cert-name-input" type="text" maxlength="36" placeholder="Type your full name..."
             oninput="syncTechnicianIdentity(this.value, null)"
-            class="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm sm:text-base font-bold text-white" />
+            class="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm sm:text-base font-bold text-white" />
         </div>
         <div>
-          <label class="block text-[11px] font-mono-tech uppercase text-sky-400 mb-1">Callsign / Badge ID</label>
-          <input id="cert-badge-input" type="text" maxlength="20" placeholder="NCP-2026-8842"
+          <label class="block text-[10px] font-mono-tech uppercase text-sky-400 mb-1">Callsign / Badge ID</label>
+          <input id="cert-badge-input" type="text" maxlength="20" placeholder="HM-2026-8842"
             oninput="syncTechnicianIdentity(null, this.value)"
-            class="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm sm:text-base font-mono-tech text-sky-300" />
+            class="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-sm sm:text-base font-mono-tech text-sky-300" />
         </div>
       </div>
 
       <!-- High-Resolution Certificate Canvas Display -->
-      <div class="w-full bg-[#090d12] border border-slate-800 rounded-xl p-2 sm:p-3 flex items-center justify-center shadow-inner overflow-hidden">
+      <div class="w-full bg-[#090d12] border border-slate-800 rounded-xl p-1.5 sm:p-3 flex items-center justify-center shadow-inner overflow-hidden">
         <canvas id="certificate-canvas" width="1600" height="1130" class="w-full max-w-3xl h-auto rounded-lg shadow-2xl border border-amber-500/30"></canvas>
       </div>
 
       <!-- Download & Share Action Toolbar -->
-      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <!-- Download Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="downloadCertificatePNG()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      <div class="mt-3.5 pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div class="grid grid-cols-2 sm:flex items-center gap-2">
+          <button onclick="downloadCertificatePNG()" class="min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20">
+            <span>⬇</span>
             <span>Download PNG</span>
           </button>
 
-          <button onclick="printCertificatePDF()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 flex items-center gap-2 transition">
-            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-            <span>Print / Save PDF</span>
+          <button onclick="printCertificatePDF()" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 flex items-center justify-center gap-1.5">
+            <span>🖨</span>
+            <span>Save PDF</span>
           </button>
         </div>
 
-        <!-- Share Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="nativeShareCertificate()" class="px-3.5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs border border-sky-500/40 flex items-center gap-1.5 transition">
+        <div class="grid grid-cols-4 sm:flex items-center gap-2">
+          <button onclick="nativeShareCertificate()" class="col-span-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold text-xs border border-sky-500/40 flex items-center justify-center gap-1.5">
             <span>📤</span>
-            <span>Share Image</span>
+            <span>Share</span>
           </button>
 
-          <button onclick="copyCredentialSummary()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs border border-emerald-500/40 flex items-center gap-1.5 transition">
+          <button onclick="copyCredentialSummary()" class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs border border-emerald-500/40 flex items-center justify-center gap-1" title="Copy Credential Summary">
             <span>📋</span>
-            <span>Copy Credential</span>
+            <span class="hidden sm:inline">Copy</span>
           </button>
 
-          <button onclick="shareToSocial('linkedin')" class="px-3 py-2.5 rounded-xl bg-[#0a66c2]/25 hover:bg-[#0a66c2]/40 text-sky-200 font-semibold text-xs border border-[#0a66c2]/50 transition" title="Share on LinkedIn">
+          <button onclick="shareToSocial('linkedin')" class="min-h-[44px] px-3 py-2 rounded-xl bg-[#0a66c2]/25 hover:bg-[#0a66c2]/40 text-sky-200 font-bold text-xs border border-[#0a66c2]/50 flex items-center justify-center" title="Share on LinkedIn">
             in
-          </button>
-
-          <button onclick="shareToSocial('x')" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition" title="Share on X">
-            𝕏
           </button>
         </div>
       </div>
@@ -585,11 +712,14 @@
 
   <script>
     // =========================================================================
-    // 1. WEB AUDIO API SOUND SYNTHESIZER
+    // 1. WEB AUDIO API SOUND SYNTHESIZER (WITH MUTE TOGGLE)
     // =========================================================================
     const SoundFX = (() => {
       let ctx = null;
+      let muted = false;
+
       function ensureCtx() {
+        if (muted) return null;
         if (!ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) ctx = new AudioCtx();
@@ -599,6 +729,13 @@
       }
 
       return {
+        toggleMute() {
+          muted = !muted;
+          return muted;
+        },
+        isMuted() {
+          return muted;
+        },
         playClick(freq = 520, dur = 0.04) {
           const c = ensureCtx();
           if (!c) return;
@@ -710,17 +847,17 @@
     })();
 
     // =========================================================================
-    // 2. CHARACTERS, STANDARDS & 6-CHAPTER STORY CAMPAIGN
+    // 2. HORNBILL MYANMAR LEADERSHIP, STANDARDS & 6-CHAPTER STORYLINE
     // =========================================================================
     const CHARACTERS = {
-      marcus: {
+      aung: {
         name: 'Mr. Aung Kyaw Soe',
-        role: 'Senior Field Lead / Chief Instructor • Hornbill Myanmar',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="24" r="12" fill="#e5b887"/><path d="M20 22c0-8 24-8 24 0" fill="#1e293b"/><path d="M14 58c2-12 34-12 36 0" fill="#0284c7"/><rect x="24" y="21" width="6" height="3" rx="1" fill="#0f172a"/><rect x="34" y="21" width="6" height="3" rx="1" fill="#0f172a"/></svg>`
+        role: 'Senior Field Lead & Chief Instructor • Hornbill Myanmar',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="24" r="12" fill="#e5b887"/><path d="M20 22c0-8 24-8 24 0" fill="#0f172a"/><path d="M14 58c2-12 34-12 36 0" fill="#0284c7"/><rect x="24" y="21" width="6" height="3" rx="1" fill="#0f172a"/><rect x="34" y="21" width="6" height="3" rx="1" fill="#0f172a"/></svg>`
       },
-      elena: {
+      tin: {
         name: 'Mr. Tin Htoo Zaw',
-        role: 'Director of Engineering / Chief Network Architect • Hornbill Myanmar',
+        role: 'Director of Engineering & Chief Network Architect • Hornbill Myanmar',
         svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="25" r="11" fill="#e8be92"/><path d="M21 21c1-8 21-8 22 0v3H21z" fill="#0f172a"/><path d="M14 58c3-13 33-13 36 0" fill="#059669"/><rect x="24" y="22" width="6" height="2.5" rx="1" fill="#0f172a"/><rect x="34" y="22" width="6" height="2.5" rx="1" fill="#0f172a"/></svg>`
       },
       novak: {
@@ -757,22 +894,24 @@
         id: 'WO-101',
         title: 'Bayside Dental Clinic',
         subtitle: 'First Day Orientation • T568B Patch',
-        speaker: 'marcus',
+        speaker: 'aung',
         ends: ['T568B'],
+        timeLimit: 120,
         hazard: null,
-        story: 'Welcome to Hornbill Myanmar Field Operations! Dr. Patel’s main X-ray workstation lost link right before morning patients arrive. Strip the Cat6 jacket cleanly and terminate End A to commercial T568B standard.',
+        story: 'Welcome to Hornbill Myanmar Field Operations! Mr. Aung Kyaw Soe and Mr. Tin Htoo Zaw have cleared you for your first live deployment. Dr. Patel’s X-ray imaging workstation needs a fresh Cat6 T568B straight-through patch lead.',
         commsStart: '"Welcome to Hornbill Myanmar! Set stripper blade depth to 4–6 so you never nick the copper pairs."',
         baseReward: 300
       },
       {
         chapter: 2,
         id: 'WO-102',
-        title: 'City Hall Municipal Annex',
-        subtitle: 'Government Code Compliance • T568A',
-        speaker: 'elena',
+        title: 'City Hall Annex',
+        subtitle: 'Municipal Code Compliance • T568A',
+        speaker: 'tin',
         ends: ['T568A'],
-        hazard: null,
-        story: 'City Hall IT mandates legacy TIA/EIA-568A pinouts across all municipal floor drops. Mr. Tin Htoo Zaw has assigned Hornbill Myanmar to swap the Green and Orange pairs accurately to pass the inspector’s wiremap check.',
+        timeLimit: 105,
+        hazard: '⏱️ MUNICIPAL INSPECTOR WINDOW',
+        story: 'City Hall IT mandates legacy TIA/EIA-568A pinouts across all municipal floor drops. Mr. Tin Htoo Zaw assigned Hornbill Myanmar to swap the Green and Orange pairs accurately before the inspector signs off.',
         commsStart: '"Watch your pinout closely—T568A starts with White/Green and Green on Pins 1 and 2!"',
         baseReward: 350
       },
@@ -780,11 +919,12 @@
         chapter: 3,
         id: 'WO-103',
         title: 'Aegis Financial Data Vault',
-        subtitle: 'Air-Gapped Switch Crossover • A ↔ B',
+        subtitle: 'Dual-Ended Crossover Trunk • A ↔ B',
         speaker: 'novak',
         ends: ['T568A', 'T568B'],
+        timeLimit: 160,
         hazard: '🔒 DUAL-END CROSSOVER TRUNK',
-        story: 'We are linking two isolated hardware security modules directly without an uplink switch. Hornbill Myanmar needs a full dual-ended Crossover jumper: End A wired T568A, End B wired T568B.',
+        story: 'We are linking two isolated hardware security modules directly without an uplink switch. Hornbill Myanmar needs a dual-ended Crossover jumper: End A wired T568A, End B wired T568B.',
         commsStart: '"Zero room for error inside the vault. End A gets T568A, End B gets T568B."',
         baseReward: 550
       },
@@ -793,8 +933,9 @@
         id: 'WO-104',
         title: 'Harborview Broadcast Tower',
         subtitle: 'Storm Surge & 90W PoE++ Dish Feed',
-        speaker: 'marcus',
+        speaker: 'aung',
         ends: ['T568B'],
+        timeLimit: 110,
         hazard: '⚡ 90W PoE++ LIVE LINE • STORM HAZARD',
         story: 'Lightning took out the rooftop microwave dish feed! This line carries 90W PoE++ power—any nicked conductor insulation will arc under load. Keep blade depth strictly at 4–6!',
         commsStart: '"Storm’s rolling in! Do NOT let that stripper blade exceed depth 6 on a 90W PoE++ run!"',
@@ -804,12 +945,13 @@
         chapter: 5,
         id: 'WO-105',
         title: 'Metro Transit Control Center',
-        subtitle: 'TDR Forensics & Sabotage Repair',
-        speaker: 'elena',
+        subtitle: 'TDR Forensics & Split-Pair Repair',
+        speaker: 'tin',
         ends: ['T568B'],
+        timeLimit: 130,
         hazard: '🔍 SPLIT-PAIR CROSSTALK FAULT',
         forensicIntro: true,
-        story: 'Signal packet loss on Track 4 telemetry hit 68%! Someone wired Pins 3 & 6 across separate twisted pairs (a classic Split Pair). Inspect the faulty plug, then crimp a clean T568B lead for Hornbill Myanmar.',
+        story: 'Packet loss on Track 4 telemetry hit 68%! Someone wired Pins 3 & 6 across separate twisted pairs (a classic Split Pair). Diagnose the faulty plug first, then crimp a clean T568B lead for Hornbill Myanmar.',
         commsStart: '"Pins 3 and 6 must belong to the same twisted pair! Diagnose the fault and rebuild it right."',
         baseReward: 600
       },
@@ -817,23 +959,27 @@
         chapter: 6,
         id: 'WO-106',
         title: 'Orbital Ground Station 4',
-        subtitle: 'Master Certification • Dual T568B Uplink',
+        subtitle: 'Master Certification • Dual T568B Sprint',
         speaker: 'cmdr',
         ends: ['T568B', 'T568B'],
+        timeLimit: 150,
         hazard: '🛰️ SATELLITE PASS TELEMETRY UPLINK',
-        story: 'Final qualification run! Terminate a mission-critical dual-ended Cat6 T568B trunk connecting the dish tracking computer to Mission Control before the LEO satellite window opens.',
-        commsStart: '"Complete this dual-end certification cleanly and you earn your Hornbill Myanmar Master Cabler credential!"',
+        story: 'Final qualification run! Terminate a mission-critical dual-ended Cat6 T568B trunk connecting the dish tracking computer to Mission Control before the LEO satellite pass window closes.',
+        commsStart: '"Complete this dual-end certification cleanly and earn your Hornbill Myanmar Master Cabler credential!"',
         baseReward: 800
       }
     ];
 
     // =========================================================================
-    // 3. GAME & CERTIFICATION STATE
+    // 3. GAME, MOBILE TAB & CERTIFICATION STATE
     // =========================================================================
     const state = {
       technicianName: 'Alex Rivera',
-      technicianBadge: 'NCP-2026-8842',
-      credentialId: 'CERT-NCP-' + Math.floor(100000 + Math.random() * 900000),
+      technicianBadge: 'HM-2026-8842',
+      credentialId: 'CERT-HM-' + Math.floor(100000 + Math.random() * 900000),
+
+      mobileTab: 'workbench',
+      proMode: false,
 
       isSandbox: false,
       sandboxOrder: null,
@@ -899,13 +1045,67 @@
     }
 
     // =========================================================================
-    // 4. INITIALIZATION & IDENTITY SYNC
+    // 4. INITIALIZATION, MOBILE TABS & IDENTITY SYNC
     // =========================================================================
     function initGame() {
       populatePinoutGuide();
+      document.getElementById('roster-aung-svg').innerHTML = CHARACTERS.aung.svg;
+      document.getElementById('roster-tin-svg').innerHTML = CHARACTERS.tin.svg;
       syncTechnicianIdentity(state.technicianName, state.technicianBadge);
       loadChapter(0, true);
       startTimer();
+    }
+
+    function toggleAudioMute() {
+      const isMuted = SoundFX.toggleMute();
+      const btn = document.getElementById('mute-toggle-btn');
+      btn.textContent = isMuted ? '🔇' : '🔊';
+      if (!isMuted) SoundFX.playClick(640, 0.04);
+      showToast(isMuted ? 'Sound effects muted.' : 'Sound effects enabled.', 'info');
+    }
+
+    function switchMobileTab(tabName) {
+      SoundFX.playClick(600, 0.03);
+      state.mobileTab = tabName;
+
+      const panes = {
+        workbench: document.getElementById('pane-workbench'),
+        pinouts: document.getElementById('pane-pinouts'),
+        comms: document.getElementById('pane-comms')
+      };
+
+      const tabs = {
+        workbench: document.getElementById('mob-tab-workbench'),
+        pinouts: document.getElementById('mob-tab-pinouts'),
+        comms: document.getElementById('mob-tab-comms')
+      };
+
+      Object.keys(panes).forEach(key => {
+        if (key === tabName) {
+          panes[key].classList.remove('mobile-tab-hidden');
+          tabs[key].className = 'relative min-h-[48px] rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold';
+        } else {
+          panes[key].classList.add('mobile-tab-hidden');
+          tabs[key].className = 'relative min-h-[48px] rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold';
+        }
+      });
+
+      if (tabName === 'comms') {
+        document.getElementById('comms-unread-dot').classList.add('hidden');
+      }
+    }
+
+    function toggleProMode() {
+      SoundFX.playClick();
+      state.proMode = !state.proMode;
+      const label = state.proMode ? 'Mode: Timed Pro' : 'Mode: Training';
+      const cls = state.proMode
+        ? 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-[11px] font-mono-tech text-amber-300 border border-amber-500/40 transition'
+        : 'px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-mono-tech text-emerald-300 border border-slate-700 transition';
+      document.getElementById('pro-mode-btn').textContent = label;
+      document.getElementById('pro-mode-btn').className = cls;
+      document.getElementById('mobile-pro-mode-btn').textContent = label;
+      showToast(state.proMode ? 'Timed Pro Mode enabled (2x speed bonus)!' : 'Training Mode enabled (relaxed timer).', 'info');
     }
 
     function syncTechnicianIdentity(newName, newBadge) {
@@ -918,13 +1118,12 @@
         document.getElementById('header-tech-name').textContent = state.technicianName;
       }
       if (newBadge !== null) {
-        state.technicianBadge = newBadge.trim() || 'NCP-2026-8842';
+        state.technicianBadge = newBadge.trim() || 'HM-2026-8842';
         const briefBadge = document.getElementById('brief-badge-input');
         const certBadge = document.getElementById('cert-badge-input');
         if (briefBadge && document.activeElement !== briefBadge) briefBadge.value = newBadge;
         if (certBadge && document.activeElement !== certBadge) certBadge.value = newBadge;
       }
-      // Live update certificate canvas if modal is open
       const certModal = document.getElementById('certificate-modal');
       if (certModal && !certModal.classList.contains('hidden')) {
         renderCertificateCanvas();
@@ -935,9 +1134,20 @@
       if (state.timerInterval) clearInterval(state.timerInterval);
       state.timerInterval = setInterval(() => {
         state.timerSeconds++;
-        const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
-        const secs = String(state.timerSeconds % 60).padStart(2, '0');
-        document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+        const order = getCurrentOrder();
+        const timerEl = document.getElementById('timer-display');
+        if (state.proMode && !state.isSandbox && order.timeLimit) {
+          const rem = Math.max(0, order.timeLimit - state.timerSeconds);
+          const mins = String(Math.floor(rem / 60)).padStart(2, '0');
+          const secs = String(rem % 60).padStart(2, '0');
+          timerEl.textContent = `${mins}:${secs}`;
+          timerEl.className = rem <= 20 ? 'font-bold text-rose-400 animate-pulse' : 'font-bold text-amber-300';
+        } else {
+          const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+          const secs = String(state.timerSeconds % 60).padStart(2, '0');
+          timerEl.textContent = `${mins}:${secs}`;
+          timerEl.className = 'font-bold text-sky-300';
+        }
       }, 1000);
     }
 
@@ -972,7 +1182,7 @@
         id: 'SANDBOX',
         title: `Free Play: ${label}`,
         subtitle: 'Custom Practice Bench',
-        speaker: 'marcus',
+        speaker: 'aung',
         ends: endsArr,
         hazard: null,
         story: 'Practice bench mode active. Experiment freely with jacket stripping, pinout ordering, and continuity testing.',
@@ -1004,52 +1214,49 @@
     }
 
     // =========================================================================
-    // 5. HEADER, COMMS & BRIEFING UI
+    // 5. HEADER, COMMS & INLINE PINOUT REFERENCE BAR
     // =========================================================================
     function updateHeaderUI() {
       const order = getCurrentOrder();
-      document.getElementById('wo-chapter-tag').textContent = state.isSandbox ? 'FREE PLAY' : `CHAPTER ${order.chapter}/6`;
+      document.getElementById('wo-chapter-tag').textContent = state.isSandbox ? 'SANDBOX' : `CH ${order.chapter}/6`;
       document.getElementById('wo-number').textContent = `#${order.id}`;
       document.getElementById('wo-title').textContent = order.title;
 
       const endsBadge = document.getElementById('wo-ends-badge');
-      endsBadge.textContent = order.ends.length === 1 ? '1 END' : '2 ENDS (A + B)';
+      endsBadge.textContent = order.ends.length === 1 ? '1 END' : '2 ENDS';
 
       const specText = order.ends.length === 1
         ? `END A: ${order.ends[0]}`
-        : `A: ${order.ends[0]}  |  B: ${order.ends[1]}`;
+        : `A:${order.ends[0]} | B:${order.ends[1]}`;
       document.getElementById('wo-spec-detail').textContent = specText;
 
       document.getElementById('score-display').textContent = state.score;
+      document.getElementById('rank-badge').textContent = getCurrentRank();
 
-      // Rank badge
-      const rank = getCurrentRank();
-      const rankBadge = document.getElementById('rank-badge');
-      rankBadge.textContent = rank;
-      if (rank === 'Master Cabler') {
-        rankBadge.className = 'text-[10px] sm:text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
-      } else if (rank === 'Field Technician') {
-        rankBadge.className = 'text-[10px] sm:text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-      } else {
-        rankBadge.className = 'text-[10px] sm:text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30';
-      }
+      // Mobile Stats Panel
+      const completedCount = state.completedChapters.filter(Boolean).length;
+      const accuracy = state.totalAttempts > 0
+        ? Math.round((state.cablesCertified / state.totalAttempts) * 100)
+        : 100;
+      document.getElementById('stat-certified-count').textContent = `${completedCount} / 6`;
+      document.getElementById('stat-streak-count').textContent = `${state.streak}x`;
+      document.getElementById('stat-accuracy-pct').textContent = `${accuracy}%`;
 
-      // Certificate header button glow if unlocked
+      // Certificate header button highlight if unlocked
       const certBtn = document.getElementById('header-cert-btn');
-      const certLabel = document.getElementById('header-cert-label');
       if (state.certificateUnlocked) {
-        certBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition';
-        certLabel.textContent = 'View Certificate';
-      } else {
-        certBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 transition';
-        certLabel.textContent = 'Certificate';
+        certBtn.className = 'min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 shadow-md shadow-amber-500/20 flex items-center gap-1 transition';
       }
 
-      // Comms Bar
-      const char = CHARACTERS[order.speaker] || CHARACTERS.marcus;
+      // Update Desktop & Mobile Comms Cards
+      const char = CHARACTERS[order.speaker] || CHARACTERS.aung;
       document.getElementById('comms-avatar').innerHTML = char.svg;
       document.getElementById('comms-speaker').textContent = `${char.name.toUpperCase()} • ${char.role.toUpperCase()}`;
       document.getElementById('comms-message').textContent = order.commsStart;
+
+      document.getElementById('mobile-comms-avatar').innerHTML = char.svg;
+      document.getElementById('mobile-comms-speaker').textContent = `${char.name.toUpperCase()} • ${char.role}`;
+      document.getElementById('mobile-comms-message').textContent = order.commsStart;
 
       // Hazard pill & storm effect
       const hazardPill = document.getElementById('hazard-pill');
@@ -1081,15 +1288,40 @@
         switcher.classList.add('hidden');
         switcher.classList.remove('flex');
       }
+
+      renderInlinePinoutSwatches();
+    }
+
+    function renderInlinePinoutSwatches() {
+      const order = getCurrentOrder();
+      const targetStd = order.ends[state.activeEndIdx];
+      const endLabel = order.ends.length > 1 ? `END ${state.activeEndIdx === 0 ? 'A' : 'B'}: ` : '';
+      document.getElementById('inline-target-std').textContent = `${endLabel}${targetStd}`;
+
+      const container = document.getElementById('inline-pinout-swatches');
+      container.innerHTML = STANDARDS[targetStd].map((code, idx) => {
+        const w = WIRES[code];
+        return `
+          <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded px-1.5 py-0.5 shrink-0" title="Pin ${idx + 1}: ${w.name}">
+            <span class="text-[9px] font-mono-tech text-slate-400">${idx + 1}</span>
+            <span class="w-3 h-3 rounded-sm ${w.css} inline-block border border-black/30"></span>
+            <span class="text-[9px] font-mono-tech font-bold text-slate-200">${w.short}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function updateCommsQuote(msg) {
       document.getElementById('comms-message').textContent = msg;
+      document.getElementById('mobile-comms-message').textContent = msg;
+      if (state.mobileTab !== 'comms') {
+        document.getElementById('comms-unread-dot').classList.remove('hidden');
+      }
     }
 
     function openBriefingModal() {
       const order = getCurrentOrder();
-      const char = CHARACTERS[order.speaker] || CHARACTERS.marcus;
+      const char = CHARACTERS[order.speaker] || CHARACTERS.aung;
       document.getElementById('brief-chapter-badge').textContent = state.isSandbox ? 'SANDBOX MODE' : `CHAPTER ${order.chapter} OF 6`;
       document.getElementById('brief-wo-id').textContent = `#${order.id}`;
       document.getElementById('brief-portrait').innerHTML = char.svg;
@@ -1100,7 +1332,7 @@
 
       const hazBox = document.getElementById('brief-hazard-box');
       if (order.hazard) {
-        hazBox.textContent = `⚠️ ACTIVE SITE CONDITION: ${order.hazard}`;
+        hazBox.textContent = `⚠️ SITE CONDITION: ${order.hazard}`;
         hazBox.classList.remove('hidden');
       } else {
         hazBox.classList.add('hidden');
@@ -1127,7 +1359,7 @@
         const isCurrent = !state.isSandbox && state.chapterIdx === idx;
         return `
           <div onclick="selectChapterFromMap(${idx})"
-            class="cursor-pointer p-3.5 rounded-xl border transition ${
+            class="cursor-pointer p-3.5 rounded-xl border transition active:scale-[0.99] ${
               isCurrent
                 ? 'bg-sky-500/15 border-sky-400'
                 : isDone
@@ -1165,17 +1397,17 @@
     }
 
     // =========================================================================
-    // 6. STEPPER, TOOL SELECTION & WORKBENCH ACTIONS
+    // 6. STEPPER, TOOL SELECTION & TOUCH WORKBENCH ACTIONS
     // =========================================================================
     function renderStepper() {
       const end = getCurrentEnd();
       const steps = [
-        { num: 1, label: 'Strip Jacket' },
-        { num: 2, label: 'Untwist Pairs' },
-        { num: 3, label: 'Pinout Order' },
-        { num: 4, label: 'Flush Trim' },
-        { num: 5, label: 'Insert RJ45' },
-        { num: 6, label: 'Crimp & Test' }
+        { num: 1, label: 'Strip' },
+        { num: 2, label: 'Untwist' },
+        { num: 3, label: 'Order' },
+        { num: 4, label: 'Trim' },
+        { num: 5, label: 'Plug' },
+        { num: 6, label: 'Crimp' }
       ];
 
       const container = document.getElementById('step-indicators');
@@ -1187,7 +1419,7 @@
         else if (isCurrent) cls = 'bg-sky-500/20 text-sky-300 border-sky-400/60 font-bold';
 
         return `
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${cls}">
+          <div class="flex items-center gap-1 px-2 py-1 rounded-lg border ${cls}">
             <span class="font-mono-tech">${isDone ? '✓' : s.num}</span>
             <span>${s.label}</span>
           </div>
@@ -1207,18 +1439,25 @@
       renderPrimaryAction();
     }
 
+    function adjustBladeDepth(delta) {
+      SoundFX.playClick(480, 0.03);
+      const next = Math.min(10, Math.max(1, state.bladeDepth + delta));
+      document.getElementById('blade-depth-slider').value = next;
+      updateBladeDepthLabel(next);
+    }
+
     function updateBladeDepthLabel(val) {
       state.bladeDepth = parseInt(val, 10);
       const badge = document.getElementById('blade-depth-val');
       if (state.bladeDepth <= 3) {
         badge.textContent = `${state.bladeDepth} — Too Shallow (Won't Score)`;
-        badge.className = 'font-mono-tech text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        badge.className = 'font-mono-tech text-xs px-2.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-center w-full sm:w-auto';
       } else if (state.bladeDepth <= 7) {
         badge.textContent = `${state.bladeDepth} — Optimal (Jacket Only)`;
-        badge.className = 'font-mono-tech text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        badge.className = 'font-mono-tech text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-center w-full sm:w-auto';
       } else {
         badge.textContent = `${state.bladeDepth} — Danger! Nicks Conductors`;
-        badge.className = 'font-mono-tech text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        badge.className = 'font-mono-tech text-xs px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 text-center w-full sm:w-auto';
       }
     }
 
@@ -1241,13 +1480,13 @@
 
       if (state.selectedTool !== 'stripper') {
         SoundFX.playError();
-        showToast('Select the Jacket Stripper tool first!', 'error');
+        showToast('Select Tool #1 (Strip) first!', 'error');
         return;
       }
 
       if (state.bladeDepth <= 3) {
         SoundFX.playClick(300, 0.08);
-        showToast('Blade too shallow! Increase depth to 4–7 to score the PVC jacket.', 'warning');
+        showToast('Blade too shallow! Increase depth to 4–7 to score the jacket.', 'warning');
         return;
       }
 
@@ -1259,9 +1498,9 @@
       if (state.bladeDepth > maxSafeDepth) {
         end.nickedWireIndex = Math.floor(Math.random() * 8);
         SoundFX.playError();
-        const extraWarn = order.chapter === 4 ? ' 90W PoE++ arc hazard triggered!' : '';
-        updateCommsQuote('"Whoa! Blade cut into the copper insulation! Cut that damaged section off and try again."');
-        showToast(`Blade too deep! Nicked inner insulation.${extraWarn} Scrap & retry!`, 'error');
+        const extraWarn = order.chapter === 4 ? ' 90W PoE++ arc hazard!' : '';
+        updateCommsQuote('"Whoa! Blade cut into the copper insulation! Tap Scrap & Retry and keep depth at 4–6."');
+        showToast(`Blade too deep! Nicked inner insulation.${extraWarn}`, 'error');
         renderWorkbench();
         return;
       }
@@ -1269,8 +1508,8 @@
       end.jacketStripped = true;
       end.step = 2;
       selectTool('untwist', true);
-      updateCommsQuote('"Clean jacket score! Now untwist all 4 color pairs completely."');
-      showToast('Clean jacket strip! Now untwist all 4 color pairs.', 'success');
+      updateCommsQuote('"Clean jacket score! Now tap each color pair to untwist and flatten them."');
+      showToast('Clean jacket strip! Tap each pair to untwist.', 'success');
       renderWorkbench();
     }
 
@@ -1279,7 +1518,7 @@
       if (end.step !== 2) return;
       if (state.selectedTool !== 'untwist') {
         SoundFX.playError();
-        showToast('Select Tool #2 (Untwist & Order) to straighten pairs.', 'error');
+        showToast('Select Tool #2 (Order) to straighten pairs.', 'error');
         return;
       }
       const pair = end.pairs[pairIdx];
@@ -1291,7 +1530,7 @@
       if (end.pairs.every(p => p.untwisted)) {
         end.wireOrder = end.pairs.flatMap(p => p.wires);
         end.step = 3;
-        showToast('All 4 pairs straightened! Arrange Pins 1–8 to match the target standard.', 'success');
+        showToast('All 4 pairs straightened! Tap to swap or use ▲/▼ arrows.', 'success');
       }
       renderWorkbench();
     }
@@ -1327,6 +1566,21 @@
       renderWorkbench();
     }
 
+    function moveSelectedWire(delta) {
+      const end = getCurrentEnd();
+      if (end.step !== 3 || state.selectedWireSlot === null) return;
+      const fromIdx = state.selectedWireSlot;
+      const toIdx = fromIdx + delta;
+      if (toIdx < 0 || toIdx >= 8) return;
+
+      const temp = end.wireOrder[fromIdx];
+      end.wireOrder[fromIdx] = end.wireOrder[toIdx];
+      end.wireOrder[toIdx] = temp;
+      state.selectedWireSlot = toIdx;
+      SoundFX.playClick(720, 0.04);
+      renderWorkbench();
+    }
+
     function handleWireDragStart(e, idx) {
       state.draggedWireSlot = idx;
       e.dataTransfer.effectAllowed = 'move';
@@ -1354,7 +1608,7 @@
       state.selectedWireSlot = null;
       end.step = 4;
       selectTool('cutter', true);
-      showToast('Wires aligned flat! Use Flush Cutters to trim tips evenly to 0.5".', 'info');
+      showToast('Wires aligned flat! Tap the red trim line to cut evenly to 0.5".', 'info');
       renderWorkbench();
     }
 
@@ -1363,14 +1617,14 @@
       if (end.step !== 4) return;
       if (state.selectedTool !== 'cutter') {
         SoundFX.playError();
-        showToast('Select Tool #3 (Flush Cutters) to trim conductors evenly!', 'error');
+        showToast('Select Tool #3 (Trim) first!', 'error');
         return;
       }
       SoundFX.playSnip();
       end.wiresTrimmed = true;
       end.step = 5;
       selectTool('plug', true);
-      showToast('Clean flush cut! Now slide the RJ45 modular plug onto the wires.', 'success');
+      showToast('Clean flush cut! Tap the RJ45 plug to slide it onto the conductors.', 'success');
       renderWorkbench();
     }
 
@@ -1379,14 +1633,14 @@
       if (end.step !== 5) return;
       if (state.selectedTool !== 'plug') {
         SoundFX.playError();
-        showToast('Select Tool #4 (RJ45 Plug) to slide the connector onto the conductors.', 'error');
+        showToast('Select Tool #4 (Plug) first!', 'error');
         return;
       }
       SoundFX.playClick(460, 0.08);
       end.plugInserted = true;
       end.step = 6;
       selectTool('crimper', true);
-      showToast('All 8 copper tips seated against front housing! Crimp with the Ratchet Crimper.', 'success');
+      showToast('Conductors fully seated! Tap the RJ45 plug with the Crimper.', 'success');
       renderWorkbench();
     }
 
@@ -1395,7 +1649,7 @@
       if (end.step !== 6) return;
       if (state.selectedTool !== 'crimper') {
         SoundFX.playError();
-        showToast('Select Tool #5 (Ratchet Crimper) to compress gold pins and strain relief!', 'error');
+        showToast('Select Tool #5 (Crimp) first!', 'error');
         return;
       }
 
@@ -1405,7 +1659,7 @@
 
       const order = getCurrentOrder();
       if (order.ends.length > 1 && state.activeEndIdx === 0) {
-        showToast('End A crimped! Switching to End B of the cable...', 'success');
+        showToast('End A crimped! Switching to End B...', 'success');
         updateCommsQuote('"End A locked in! Flipping to End B now — double-check the target standard."');
         setTimeout(() => {
           state.activeEndIdx = 1;
@@ -1414,7 +1668,7 @@
           renderWorkbench();
         }, 850);
       } else {
-        showToast('Termination complete! Connecting cable to Continuity Tester...', 'success');
+        showToast('Termination complete! Running Continuity Sweep...', 'success');
         setTimeout(() => {
           runContinuityTester();
         }, 650);
@@ -1456,7 +1710,7 @@
           const isMatch = actualA === expA && actualB === expB;
           if (!isMatch) {
             allPass = false;
-            faults.push(`Pin ${i + 1}: End A [${WIRES[actualA].short}] / End B [${WIRES[actualB].short}]`);
+            faults.push(`Pin ${i + 1}: A [${WIRES[actualA].short}] / B [${WIRES[actualB].short}]`);
           }
           pinStatus.push({ pin: i + 1, ok: isMatch, wireA: actualA, wireB: actualB });
         }
@@ -1490,9 +1744,9 @@
           clearInterval(interval);
           setTimeout(() => {
             showCompletionModal(state.testerResults);
-          }, 600);
+          }, 550);
         }
-      }, 250);
+      }, 240);
     }
 
     function showCompletionModal(diag) {
@@ -1515,7 +1769,8 @@
         SoundFX.playSuccess();
         state.streak++;
         state.cablesCertified++;
-        const speedBonus = Math.max(40, 180 - state.timerSeconds * 2);
+        const mult = state.proMode ? 2 : 1;
+        const speedBonus = Math.max(40, (180 - state.timerSeconds * 2)) * mult;
         const streakBonus = state.streak * 40;
         const totalEarned = order.baseReward + speedBonus + streakBonus;
         state.score += totalEarned;
@@ -1534,11 +1789,11 @@
         icon.textContent = justFinishedCampaign ? '🏅' : '✓';
         icon.className = 'w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-3xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
         title.textContent = justFinishedCampaign
-          ? 'Campaign Complete — Master Cabler Certified!'
+          ? 'Hornbill Myanmar Master Cabler Certified!'
           : 'Wiremap & Continuity PASSED!';
         subtitle.textContent = justFinishedCampaign
-          ? 'All 6 field chapters certified! Your official completion certificate is ready.'
-          : `${order.title} certified to TIA/EIA-${order.ends.join('/')} standard.`;
+          ? 'All 6 chapters certified! Your official completion certificate is ready.'
+          : `${order.title} verified to TIA/EIA-${order.ends.join('/')} standard.`;
 
         breakdown.innerHTML = `
           <div class="flex justify-between"><span class="text-slate-400">Dispatch Base:</span><span class="text-white">+${order.baseReward} pts</span></div>
@@ -1552,7 +1807,7 @@
         retryBtn.classList.add('hidden');
         if (justFinishedCampaign || state.certificateUnlocked) {
           certBtn.classList.remove('hidden');
-          nextBtn.textContent = state.isSandbox ? 'New Sandbox' : 'Replay / Map';
+          nextBtn.textContent = state.isSandbox ? 'New Sandbox' : 'Campaign Map';
         } else {
           certBtn.classList.add('hidden');
           nextBtn.textContent = state.isSandbox ? 'Practice Again →' : 'Next Chapter →';
@@ -1614,7 +1869,6 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      // Sync input fields
       document.getElementById('cert-name-input').value = state.technicianName;
       document.getElementById('cert-badge-input').value = state.technicianBadge;
 
@@ -1623,7 +1877,7 @@
         statusBadge.textContent = 'OFFICIAL MASTER CREDENTIAL';
         statusBadge.className = 'text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
       } else {
-        statusBadge.textContent = 'PREVIEW MODE • COMPLETE CH. 6 TO VERIFY';
+        statusBadge.textContent = 'PREVIEW • COMPLETE CH. 6 TO VERIFY';
         statusBadge.className = 'text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
       }
 
@@ -1646,7 +1900,7 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // 1. Rich Parchment / Executive Ivory-Navy Certificate Background
+      // 1. Rich Executive Navy Background
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       bgGrad.addColorStop(0, '#0f172a');
       bgGrad.addColorStop(0.5, '#131f36');
@@ -1654,7 +1908,7 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle Guilloche / Circuit Watermark Lines
+      // Subtle Guilloche Lines
       ctx.strokeStyle = 'rgba(217, 179, 98, 0.06)';
       ctx.lineWidth = 1.5;
       for (let i = -H; i < W + H; i += 36) {
@@ -1664,7 +1918,7 @@
         ctx.stroke();
       }
 
-      // 2. Ornate Double Gold Guilloche Border
+      // 2. Ornate Double Gold Border
       ctx.strokeStyle = '#d4af37';
       ctx.lineWidth = 6;
       ctx.strokeRect(38, 38, W - 76, H - 76);
@@ -1673,7 +1927,7 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(54, 54, W - 108, H - 108);
 
-      // Corner Flourish Brackets
+      // Corner Flourishes
       const corners = [
         [54, 54, 1, 1],
         [W - 54, 54, -1, 1],
@@ -1690,7 +1944,7 @@
         ctx.stroke();
       });
 
-      // 3. Top Guild Crest & Header
+      // 3. Top Crest & Guild Header
       ctx.save();
       ctx.fillStyle = 'rgba(212, 175, 55, 0.14)';
       ctx.beginPath();
@@ -1700,7 +1954,7 @@
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // RJ45 Crest Icon inside circle
+      // RJ45 Crest Icon
       ctx.fillStyle = '#facc15';
       ctx.fillRect(W / 2 - 20, 120, 40, 28);
       ctx.fillStyle = '#0f172a';
@@ -1724,7 +1978,7 @@
       ctx.font = '700 20px "JetBrains Mono", monospace';
       ctx.fillText('STRUCTURED CABLING • RJ45 TERMINATION • TDR SIGNAL DIAGNOSTICS', W / 2, 336);
 
-      // Divider rule
+      // Divider Rule
       const ruleGrad = ctx.createLinearGradient(320, 0, W - 320, 0);
       ruleGrad.addColorStop(0, 'rgba(212,175,55,0)');
       ruleGrad.addColorStop(0.5, '#d4af37');
@@ -1741,13 +1995,11 @@
       ctx.font = 'italic 24px "Playfair Display", Georgia, serif';
       ctx.fillText('This official credential is proudly conferred upon', W / 2, 412);
 
-      // Recipient Custom Name
       const displayName = (state.technicianName || 'Alex Rivera').toUpperCase();
       ctx.fillStyle = '#facc15';
       ctx.font = '700 66px "Cinzel", Georgia, serif';
       ctx.fillText(displayName, W / 2, 492);
 
-      // Underline beneath name
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1755,12 +2007,11 @@
       ctx.lineTo(W - 360, 514);
       ctx.stroke();
 
-      // Badge ID subtitle
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 18px "JetBrains Mono", monospace';
       ctx.fillText(`FIELD CALLSIGN: ${state.technicianBadge}   •   RANK ACHIEVED: ${getCurrentRank().toUpperCase()}`, W / 2, 548);
 
-      // 5. Endorsed Competencies Paragraph
+      // 5. Endorsed Competencies
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '400 21px "Inter", sans-serif';
       ctx.fillText('Having demonstrated precision workmanship, zero-defect continuity verification, and field mastery across:', W / 2, 602);
@@ -1769,7 +2020,7 @@
       ctx.font = '700 19px "JetBrains Mono", monospace';
       ctx.fillText('ANSI/TIA-568-D (T568A & T568B)  •  CROSSOVER TRUNKING  •  90W PoE++ SAFETY  •  SPLIT-PAIR TDR FORENSICS', W / 2, 638);
 
-      // 6. Dynamic Telemetry Stats Box
+      // 6. Telemetry Stats Box
       const boxX = 180;
       const boxY = 678;
       const boxW = W - 360;
@@ -1830,13 +2081,12 @@
       ctx.fillText('MR. AUNG KYAW SOE', 375, 992);
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 13px "JetBrains Mono", monospace';
-      ctx.fillText('Senior Field Lead / Chief Instructor', 375, 1014);
+      ctx.fillText('Senior Field Lead & Chief Instructor', 375, 1014);
 
       // Center Gold Foil Seal + Ribbons
       const sealX = W / 2;
       const sealY = 945;
 
-      // Ribbons
       ctx.fillStyle = '#b45309';
       ctx.beginPath();
       ctx.moveTo(sealX - 28, sealY + 35);
@@ -1854,7 +2104,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Starburst Gold Foil Medal
       const sealGrad = ctx.createRadialGradient(sealX - 15, sealY - 15, 10, sealX, sealY, 64);
       sealGrad.addColorStop(0, '#fef08a');
       sealGrad.addColorStop(0.5, '#eab308');
@@ -1902,7 +2151,7 @@
       ctx.fillText('MR. TIN HTOO ZAW', W - 375, 992);
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 13px "JetBrains Mono", monospace';
-      ctx.fillText('Director of Engineering / Chief Network Architect', W - 375, 1014);
+      ctx.fillText('Director of Engineering & Chief Network Architect', W - 375, 1014);
 
       // Bottom Credential Verification ID
       ctx.fillStyle = '#64748b';
@@ -1914,14 +2163,13 @@
       SoundFX.playSuccess();
       renderCertificateCanvas();
       const canvas = document.getElementById('certificate-canvas');
-      const safeName = (state.technicianName || 'Technician').replace(/[^a-z0-9]/gi, '_');
       const link = document.createElement('a');
-      link.download = `NetCrimp-Pro-Certificate-${safeName}.png`;
+      link.download = 'Hornbill-Myanmar-NetCrimp-Certificate.png';
       link.href = canvas.toDataURL('image/png');
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast(`Downloaded NetCrimp-Pro-Certificate-${safeName}.png!`, 'success');
+      showToast('Downloaded Hornbill-Myanmar-NetCrimp-Certificate.png!', 'success');
     }
 
     function printCertificatePDF() {
@@ -1953,12 +2201,11 @@
 
       try {
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        const safeName = (state.technicianName || 'Technician').replace(/[^a-z0-9]/gi, '_');
-        const file = new File([blob], `NetCrimp-Pro-Certificate-${safeName}.png`, { type: 'image/png' });
+        const file = new File([blob], 'Hornbill-Myanmar-NetCrimp-Certificate.png', { type: 'image/png' });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: 'NetCrimp Pro — Master Cabler Certificate',
+            title: 'Hornbill Myanmar — Master Cabler Certificate',
             text: shareText,
             files: [file]
           });
@@ -1966,7 +2213,7 @@
           return;
         } else if (navigator.share) {
           await navigator.share({
-            title: 'NetCrimp Pro — Master Cabler Certificate',
+            title: 'Hornbill Myanmar — Master Cabler Certificate',
             text: shareText
           });
           showToast('Credential summary shared!', 'success');
@@ -1976,7 +2223,6 @@
         if (err && err.name === 'AbortError') return;
       }
 
-      // Fallback to clipboard copy if Web Share API is unavailable in iframe
       copyCredentialSummary();
     }
 
@@ -2008,7 +2254,7 @@
     }
 
     // =========================================================================
-    // 9. MAIN WORKBENCH VISUAL RENDERER
+    // 9. MAIN WORKBENCH VISUAL RENDERER (Phone & Touch Optimized)
     // =========================================================================
     function renderWorkbench() {
       renderStepper();
@@ -2030,31 +2276,31 @@
       // Forensic Diagnostic Stage (Chapter 5 Intro)
       if (!state.forensicSolved) {
         stepBadge.textContent = 'TDR FORENSICS';
-        instTitle.textContent = 'Diagnose Sabotaged Metro Transit Patch Lead';
-        instDesc.innerHTML = 'Inspect the failed RJ45 pinout below and identify the wiring defect causing 68% packet loss.';
+        instTitle.textContent = 'Diagnose Sabotaged Transit Patch Lead';
+        instDesc.innerHTML = 'Inspect the failed RJ45 pinout below and tap the root cause of 68% packet loss.';
 
-        const faultyPins = ['WO', 'O', 'WG', 'B', 'WB', 'B', 'WBR', 'BR']; // Split/faulty pair on Pin 6
+        const faultyPins = ['WO', 'O', 'WG', 'B', 'WB', 'B', 'WBR', 'BR'];
         viewport.innerHTML = `
-          <div class="w-full max-w-2xl bg-[#0e141d] border border-amber-500/40 rounded-2xl p-4 sm:p-5">
+          <div class="w-full max-w-2xl bg-[#0e141d] border border-amber-500/40 rounded-2xl p-3.5 sm:p-5">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-mono-tech font-bold text-amber-400">🔍 TDR WIREMAP CAPTURE — FAULTY CABLE #MT-04</span>
-              <span class="text-[11px] font-mono-tech text-rose-400">NEXT CROSSTALK FAIL</span>
+              <span class="text-[11px] font-mono-tech font-bold text-amber-400">🔍 TDR WIREMAP — FAULTY LEAD #MT-04</span>
+              <span class="text-[10px] font-mono-tech text-rose-400">CROSSTALK FAIL</span>
             </div>
-            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-4">
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-2 mb-4">
               ${faultyPins.map((code, idx) => `
-                <div class="bg-slate-900 border ${idx === 2 || idx === 5 ? 'border-rose-500/70' : 'border-slate-800'} rounded-lg p-2 text-center">
-                  <div class="text-[10px] font-mono-tech text-slate-400">PIN ${idx + 1}</div>
-                  <div class="h-4 my-1.5 rounded ${WIRES[code].css}"></div>
+                <div class="bg-slate-900 border ${idx === 2 || idx === 5 ? 'border-rose-500/80' : 'border-slate-800'} rounded-lg p-1.5 text-center">
+                  <div class="text-[10px] font-mono-tech text-slate-400">P${idx + 1}</div>
+                  <div class="h-4 my-1 rounded ${WIRES[code].css}"></div>
                   <div class="text-[10px] font-mono-tech font-bold text-slate-200">${WIRES[code].short}</div>
                 </div>
               `).join('')}
             </div>
-            <div class="text-xs font-semibold text-slate-200 mb-2">What is the root cause of this fault?</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button onclick="solveForensicStep(false)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left text-xs text-slate-200">
+            <div class="text-xs font-semibold text-slate-200 mb-2">Tap the root cause of this fault:</div>
+            <div class="grid grid-cols-1 gap-2">
+              <button onclick="solveForensicStep(false)" class="min-h-[46px] p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left text-xs text-slate-200">
                 A) Open circuit on Pin 1 (White/Orange)
               </button>
-              <button onclick="solveForensicStep(true)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-sky-900/50 border border-slate-700 hover:border-sky-400 text-left text-xs text-slate-200">
+              <button onclick="solveForensicStep(true)" class="min-h-[46px] p-3 rounded-xl bg-slate-800 hover:bg-sky-900/50 border border-slate-700 hover:border-sky-400 text-left text-xs text-slate-200">
                 B) Split Pair / Mismatched Pair on Pins 3 &amp; 6
               </button>
             </div>
@@ -2065,63 +2311,64 @@
 
       if (state.testerRunning) {
         stepBadge.textContent = 'CERTIFYING';
-        instTitle.textContent = 'Fluke MicroScanner — Continuity & Wiremap Sweep';
-        instDesc.textContent = 'Testing Pins 1 through 8 for continuity, shorts, crossed pairs, and split pairs...';
+        instTitle.textContent = 'Continuity & Wiremap Sweep (Pins 1–8)';
+        instDesc.textContent = 'Verifying continuity, shorts, crossed pairs, and split pairs...';
         viewport.innerHTML = renderTesterView();
         return;
       }
 
       if (end.step === 1) {
-        stepBadge.textContent = `${endLabel} • STEP 1/6`;
+        stepBadge.textContent = `${endLabel} • 1/6`;
         instTitle.textContent = 'Strip Outer Cat6 PVC Jacket';
         const safeRange = order.chapter === 4 ? '4–6 (90W PoE++ Safe)' : '4–7';
-        instDesc.innerHTML = `Set blade depth to <strong>${safeRange}</strong> and click the glowing <span class="text-sky-400 font-semibold">1.25" Strip Ring</span> on the cable.`;
+        instDesc.innerHTML = `Set blade depth to <strong>${safeRange}</strong> and tap the glowing <span class="text-amber-300 font-semibold">STRIP</span> ring.`;
 
         viewport.innerHTML = `
-          <div class="w-full flex flex-col items-center justify-center py-6">
+          <div class="w-full flex flex-col items-center justify-center py-4">
             ${end.nickedWireIndex >= 0 ? `
-              <div class="mb-4 px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold">
-                ⚠ Nicked copper conductor detected! Click "Scrap &amp; Cut Fresh End" above to start cleanly.
+              <div class="mb-3 px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold text-center">
+                ⚠ Nicked copper conductor detected! Tap "Scrap &amp; Retry" above to start cleanly.
               </div>
             ` : ''}
 
             <div class="w-full max-w-2xl flex items-center relative">
-              <div class="h-16 flex-1 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border-y border-l border-slate-500/40 flex items-center px-6 shadow-xl relative">
-                <span class="font-mono-tech text-xs tracking-widest text-slate-300/80">CAT6 UTP 23AWG 4PR EIA/TIA-568-D VERIFIED</span>
+              <div class="h-16 flex-1 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border-y border-l border-slate-500/40 flex items-center px-3 sm:px-6 shadow-xl overflow-hidden">
+                <span class="font-mono-tech text-[10px] sm:text-xs tracking-wider text-slate-300/80 truncate">CAT6 UTP 23AWG TIA-568</span>
               </div>
 
-              <button onclick="handleStripAction()" title="Click with Jacket Stripper to score & strip"
-                class="h-20 w-8 -mx-1 z-10 rounded-lg border-2 border-dashed border-amber-400 bg-amber-400/20 hover:bg-amber-400/35 flex flex-col items-center justify-center cursor-pointer animate-target transition">
-                <span class="text-[9px] font-mono-tech font-bold text-amber-300 rotate-90">STRIP</span>
+              <button onclick="handleStripAction()" title="Tap with Stripper to score & strip"
+                class="h-24 w-12 -mx-1 z-10 rounded-xl border-2 border-dashed border-amber-400 bg-amber-400/25 active:bg-amber-400/40 flex flex-col items-center justify-center cursor-pointer animate-target transition shrink-0">
+                <span class="text-[10px] font-mono-tech font-bold text-amber-300">✂</span>
+                <span class="text-[9px] font-mono-tech font-bold text-amber-300">STRIP</span>
               </button>
 
-              <div onclick="handleStripAction()" class="h-16 w-44 sm:w-56 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-r-xl border-y border-r border-slate-500/40 flex items-center justify-center cursor-pointer hover:opacity-90">
-                <span class="text-[11px] font-mono-tech text-slate-400">1.25" Jacket Tip</span>
+              <div onclick="handleStripAction()" class="h-16 w-24 sm:w-48 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-r-xl border-y border-r border-slate-500/40 flex items-center justify-center cursor-pointer px-2 text-center shrink-0">
+                <span class="text-[10px] sm:text-[11px] font-mono-tech text-slate-300">1.25" Tip</span>
               </div>
             </div>
           </div>
         `;
       } else if (end.step === 2) {
-        stepBadge.textContent = `${endLabel} • STEP 2/6`;
+        stepBadge.textContent = `${endLabel} • 2/6`;
         instTitle.textContent = 'Untwist & Straighten the 4 Twisted Pairs';
-        instDesc.innerHTML = `Click each twisted pair below to untwist and flatten the copper conductors.`;
+        instDesc.innerHTML = `Tap each twisted pair below to untwist and straighten all 8 conductors.`;
 
         viewport.innerHTML = `
-          <div class="w-full max-w-3xl flex flex-col sm:flex-row items-center gap-4 py-4">
-            <div class="w-full sm:w-44 h-16 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-xl border border-slate-500/40 flex items-center justify-center shrink-0 shadow-lg">
-              <span class="font-mono-tech text-xs text-slate-300">CAT6 JACKET</span>
+          <div class="w-full max-w-3xl flex flex-col sm:flex-row items-center gap-3 py-2">
+            <div class="w-full sm:w-32 h-11 sm:h-48 bg-gradient-to-r sm:bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-xl border border-slate-500/40 flex items-center justify-center shrink-0 shadow-lg">
+              <span class="font-mono-tech text-xs text-slate-200 font-bold">CAT6 JACKET</span>
             </div>
 
-            <div class="flex-1 w-full grid grid-cols-1 gap-2.5">
+            <div class="flex-1 w-full grid grid-cols-1 gap-2">
               ${end.pairs.map((p, idx) => `
                 <button onclick="handleUntwistPair(${idx})"
-                  class="w-full p-2.5 rounded-xl border transition flex items-center justify-between ${
+                  class="min-h-[50px] w-full p-2.5 rounded-xl border transition flex items-center justify-between active:scale-[0.99] ${
                     p.untwisted
                       ? 'bg-slate-900/80 border-emerald-500/40 cursor-default'
-                      : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 hover:border-sky-400 cursor-pointer'
+                      : 'bg-slate-800/85 hover:bg-slate-800 border-slate-700 hover:border-sky-400 cursor-pointer'
                   }">
-                  <div class="flex items-center gap-3 flex-1">
-                    <span class="text-xs font-mono-tech font-bold w-24 text-left ${p.untwisted ? 'text-emerald-400' : 'text-slate-200'}">${p.label}</span>
+                  <div class="flex items-center gap-2.5 flex-1">
+                    <span class="text-xs font-mono-tech font-bold w-20 sm:w-24 text-left ${p.untwisted ? 'text-emerald-400' : 'text-slate-200'}">${p.label}</span>
                     ${p.untwisted ? `
                       <div class="flex-1 flex flex-col gap-1.5">
                         <div class="h-2.5 rounded-full ${WIRES[p.wires[0]].css} shadow-sm"></div>
@@ -2129,16 +2376,16 @@
                       </div>
                     ` : `
                       <div class="flex-1 flex items-center gap-1">
-                        ${Array.from({length: 7}).map((_, k) => `
+                        ${Array.from({length: 6}).map((_, k) => `
                           <div class="h-4 flex-1 rounded-full ${k % 2 === 0 ? WIRES[p.wires[0]].css : WIRES[p.wires[1]].css} transform ${k % 2 === 0 ? 'rotate-6' : '-rotate-6'}"></div>
                         `).join('')}
                       </div>
                     `}
                   </div>
-                  <span class="ml-3 text-[11px] font-mono-tech px-2 py-0.5 rounded ${
+                  <span class="ml-2 text-[10px] sm:text-[11px] font-mono-tech px-2 py-1 rounded-lg shrink-0 ${
                     p.untwisted ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'
                   }">
-                    ${p.untwisted ? '✓ Straight' : 'Click to Untwist'}
+                    ${p.untwisted ? '✓ Flat' : 'Tap Untwist'}
                   </span>
                 </button>
               `).join('')}
@@ -2146,17 +2393,24 @@
           </div>
         `;
       } else if (end.step === 3) {
-        stepBadge.textContent = `${endLabel} • STEP 3/6`;
-        instTitle.textContent = `Arrange Conductors for ${targetStd} (Pins 1 to 8)`;
-        instDesc.innerHTML = `Click or drag wires to swap positions into exact <strong>${targetStd}</strong> pin order. Pin 1 is at the top.`;
+        stepBadge.textContent = `${endLabel} • 3/6`;
+        instTitle.textContent = `Order Conductors for ${targetStd} (Pins 1–8)`;
+        instDesc.innerHTML = state.selectedWireSlot !== null
+          ? `<span class="text-amber-300 font-bold">Pin ${state.selectedWireSlot + 1} selected!</span> Tap another wire to swap or use ▲ / ▼ buttons.`
+          : `Tap a wire to select it, then tap another wire (or ▲ / ▼) to arrange <strong>${targetStd}</strong>.`;
 
         const targetArr = STANDARDS[targetStd];
 
         viewport.innerHTML = `
-          <div class="w-full max-w-3xl flex flex-col sm:flex-row items-center gap-4 py-2">
-            <div class="w-full sm:w-40 h-20 sm:h-64 bg-gradient-to-r sm:bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-xl border border-slate-500/40 flex flex-col items-center justify-center shrink-0 shadow-lg p-2 text-center">
-              <span class="font-mono-tech text-xs font-bold text-slate-200">CAT6</span>
-              <span class="font-mono-tech text-[10px] text-sky-400 mt-1">TARGET: ${targetStd}</span>
+          <div class="w-full max-w-3xl flex flex-col sm:flex-row items-center gap-2.5 py-1">
+            <div class="w-full sm:w-32 h-10 sm:h-64 bg-gradient-to-r sm:bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-xl border border-slate-500/40 flex sm:flex-col items-center justify-between sm:justify-center gap-2 shrink-0 shadow-lg px-3">
+              <span class="font-mono-tech text-xs font-bold text-slate-200">TARGET: ${targetStd}</span>
+              ${state.selectedWireSlot !== null ? `
+                <div class="flex items-center gap-1.5">
+                  <button onclick="moveSelectedWire(-1)" class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center active:scale-95" title="Move Up">▲</button>
+                  <button onclick="moveSelectedWire(1)" class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center active:scale-95" title="Move Down">▼</button>
+                </div>
+              ` : `<span class="text-[10px] font-mono-tech text-slate-300">Tap to Swap</span>`}
             </div>
 
             <div class="flex-1 w-full space-y-1.5">
@@ -2170,14 +2424,14 @@
                     ondragover="event.preventDefault()"
                     ondrop="handleWireDrop(event, ${idx})"
                     onclick="handleWireSlotClick(${idx})"
-                    class="wire-slot cursor-pointer flex items-center gap-2.5 bg-slate-900/90 border ${
+                    class="wire-slot cursor-pointer flex items-center gap-2 bg-slate-900/95 border ${
                       isSelected ? 'selected-wire border-amber-400' : 'border-slate-800 hover:border-slate-600'
-                    } rounded-lg px-2.5 py-1.5">
-                    <span class="w-12 font-mono-tech text-xs font-bold ${isMatch ? 'text-emerald-400' : 'text-slate-400'}">
+                    } rounded-xl px-2.5 sm:px-3 py-1.5">
+                    <span class="w-11 font-mono-tech text-xs font-bold shrink-0 ${isMatch ? 'text-emerald-400' : 'text-slate-400'}">
                       PIN ${idx + 1}
                     </span>
-                    <div class="flex-1 h-4 rounded-full ${w.css} shadow-inner border border-black/20"></div>
-                    <span class="w-28 text-right font-mono-tech text-xs font-semibold text-slate-200">${w.name}</span>
+                    <div class="flex-1 h-5 rounded-full ${w.css} shadow-inner border border-black/25"></div>
+                    <span class="w-24 sm:w-28 text-right font-mono-tech text-[11px] sm:text-xs font-semibold text-slate-200 shrink-0">${w.name}</span>
                   </div>
                 `;
               }).join('')}
@@ -2185,48 +2439,48 @@
           </div>
         `;
       } else if (end.step === 4) {
-        stepBadge.textContent = `${endLabel} • STEP 4/6`;
-        instTitle.textContent = 'Trim Aligned Conductors Flush (0.5" Exposed)';
-        instDesc.innerHTML = `Select <span class="text-rose-400 font-semibold">Flush Cutters</span> and click the red trim line so the jacket locks inside the RJ45 strain relief.`;
+        stepBadge.textContent = `${endLabel} • 4/6`;
+        instTitle.textContent = 'Trim Aligned Conductors Flush (0.5")';
+        instDesc.innerHTML = `Tap the glowing red <span class="text-rose-400 font-semibold">TRIM 0.5"</span> line to cut all 8 wires evenly.`;
 
         viewport.innerHTML = `
-          <div class="w-full max-w-3xl flex items-center py-4">
-            <div class="w-44 h-48 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border border-slate-500/40 flex items-center justify-center shrink-0 shadow-lg">
-              <span class="font-mono-tech text-xs text-slate-200">CAT6 JACKET</span>
+          <div class="w-full max-w-3xl flex items-center py-4 overflow-hidden">
+            <div class="w-24 sm:w-40 h-44 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border border-slate-500/40 flex items-center justify-center shrink-0 shadow-lg px-2 text-center">
+              <span class="font-mono-tech text-[11px] sm:text-xs text-slate-200">CAT6 JACKET</span>
             </div>
 
-            <div class="flex-1 flex flex-col gap-2 py-2 relative">
+            <div class="flex-1 flex flex-col gap-2 py-2 relative min-w-0">
               ${end.wireOrder.map(code => `
                 <div class="flex items-center">
-                  <div class="h-3.5 w-44 ${WIRES[code].css} rounded-l-sm"></div>
+                  <div class="h-3.5 w-24 sm:w-44 ${WIRES[code].css} rounded-l-sm shrink-0"></div>
                   <div class="h-3.5 flex-1 ${WIRES[code].css} opacity-75 rounded-r-full"></div>
                 </div>
               `).join('')}
 
-              <button onclick="handleTrimWires()" title="Click with Flush Cutters to trim evenly"
-                class="absolute left-44 top-0 bottom-0 w-7 -ml-3.5 border-2 border-dashed border-rose-500 bg-rose-500/20 hover:bg-rose-500/35 rounded-lg flex items-center justify-center cursor-pointer animate-target">
-                <span class="text-[10px] font-mono-tech font-bold text-rose-300 -rotate-90 whitespace-nowrap">✂ TRIM 0.5"</span>
+              <button onclick="handleTrimWires()" title="Tap to trim evenly"
+                class="absolute left-24 sm:left-44 top-0 bottom-0 w-11 -ml-5 border-2 border-dashed border-rose-500 bg-rose-500/25 active:bg-rose-500/40 rounded-xl flex items-center justify-center cursor-pointer animate-target">
+                <span class="text-[10px] font-mono-tech font-bold text-rose-200 -rotate-90 whitespace-nowrap">✂ TRIM 0.5"</span>
               </button>
             </div>
           </div>
         `;
       } else if (end.step === 5 || end.step === 6) {
         const isStep5 = end.step === 5;
-        stepBadge.textContent = `${endLabel} • STEP ${end.step}/6`;
+        stepBadge.textContent = `${endLabel} • ${end.step}/6`;
         instTitle.textContent = isStep5
           ? 'Insert Conductors into Clear RJ45 Plug'
-          : 'Crimp Gold Contacts & Strain Relief Latch';
+          : 'Crimp Gold Contacts & Strain Relief';
         instDesc.innerHTML = isStep5
-          ? 'Click the translucent <strong>8P8C RJ45 Modular Plug</strong> on the right to slide it firmly over all 8 wires.'
-          : 'Select the <strong>Ratchet Crimper</strong> and click the RJ45 plug to seat all 8 gold blades into the conductors.';
+          ? 'Tap the translucent <strong>8P8C RJ45 Plug</strong> to slide it over all 8 copper tips.'
+          : 'Tap the <strong>RJ45 Plug</strong> with the Crimper to lock the 8 gold contacts.';
 
         viewport.innerHTML = `
-          <div class="w-full max-w-3xl flex flex-col sm:flex-row items-center justify-center gap-4 py-4">
-            <div class="flex items-center">
-              <div class="w-40 h-44 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border border-slate-500/40 flex items-center justify-center shadow-lg">
-                <span class="font-mono-tech text-xs text-slate-200">CAT6 JACKET</span>
+          <div class="w-full max-w-3xl flex items-center justify-center gap-2 sm:gap-4 py-4">
+            <div class="flex items-center shrink-0">
+              <div class="w-20 sm:w-36 h-44 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-l-xl border border-slate-500/40 flex items-center justify-center shadow-lg px-1.5 text-center">
+                <span class="font-mono-tech text-[10px] sm:text-xs text-slate-200">CAT6 JACKET</span>
               </div>
-              <div class="w-24 flex flex-col gap-2 py-2 bg-slate-900/40 border-y border-slate-800">
+              <div class="w-12 sm:w-24 flex flex-col gap-2 py-2 bg-slate-900/40 border-y border-slate-800">
                 ${end.wireOrder.map(code => `
                   <div class="h-3.5 w-full ${WIRES[code].css}"></div>
                 `).join('')}
@@ -2234,25 +2488,25 @@
             </div>
 
             <div onclick="${isStep5 ? 'handleInsertPlug()' : 'handleCrimpPlug()'}"
-              class="cursor-pointer transition transform hover:scale-105 ${isStep5 ? 'ml-4 animate-target' : '-ml-6'} relative w-48 h-48 rounded-r-2xl rounded-l-md bg-sky-200/15 border-2 ${
+              class="cursor-pointer transition transform active:scale-95 ${isStep5 ? 'ml-1 sm:ml-4 animate-target' : '-ml-4'} relative w-40 sm:w-48 h-48 rounded-r-2xl rounded-l-md bg-sky-200/15 border-2 ${
                 isStep5 ? 'border-emerald-400/80' : 'border-purple-400/90 shadow-lg shadow-purple-500/20'
-              } backdrop-blur-sm p-3 flex flex-col justify-between">
+              } backdrop-blur-sm p-2.5 sm:p-3 flex flex-col justify-between shrink-0">
               <div class="flex items-center justify-between text-[10px] font-mono-tech text-sky-200">
                 <span>8P8C RJ45</span>
-                <span>${isStep5 ? 'CLICK TO SLIDE ON' : 'CLICK TO CRIMP'}</span>
+                <span>${isStep5 ? 'TAP PLUG' : 'TAP CRIMP'}</span>
               </div>
 
               <div class="space-y-1.5 my-auto">
                 ${end.wireOrder.map(code => `
                   <div class="flex items-center justify-between gap-1">
                     <div class="h-2.5 flex-1 rounded-sm ${isStep5 ? 'bg-slate-800/60' : WIRES[code].css}"></div>
-                    <div class="w-6 h-2.5 rounded-sm bg-gradient-to-r from-amber-300 to-yellow-500 border border-yellow-600 shadow-sm"></div>
+                    <div class="w-5 sm:w-6 h-2.5 rounded-sm bg-gradient-to-r from-amber-300 to-yellow-500 border border-yellow-600 shadow-sm"></div>
                   </div>
                 `).join('')}
               </div>
 
-              <div class="text-[10px] font-mono-tech text-center text-slate-300 bg-slate-900/60 rounded py-0.5">
-                ${isStep5 ? 'Clip Facing Down' : 'Ready for Crimp'}
+              <div class="text-[10px] font-mono-tech text-center text-slate-300 bg-slate-900/70 rounded py-0.5">
+                ${isStep5 ? 'Clip Facing Down' : 'Ready to Crimp'}
               </div>
             </div>
           </div>
@@ -2273,20 +2527,20 @@
       const activePin = state.testerStep;
 
       return `
-        <div class="w-full max-w-2xl grid grid-cols-2 gap-4 sm:gap-8 py-2">
-          <div class="bg-[#0e131a] border-2 border-slate-700 rounded-2xl p-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-              <span class="font-mono-tech text-xs font-bold text-sky-400">MAIN UNIT (END A)</span>
+        <div class="w-full max-w-2xl grid grid-cols-2 gap-2 sm:gap-6 py-2">
+          <div class="bg-[#0e131a] border-2 border-slate-700 rounded-2xl p-2.5 sm:p-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+              <span class="font-mono-tech text-[10px] sm:text-xs font-bold text-sky-400">MAIN (END A)</span>
               <span class="w-2.5 h-2.5 rounded-full led-green-on"></span>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               ${diag.pinStatus.map((p, idx) => {
                 const lit = idx <= activePin;
                 const isCurrent = idx === activePin;
                 const ledClass = !lit ? 'bg-slate-800' : (p.ok ? 'led-green-on' : 'led-red-on');
                 return `
-                  <div class="flex items-center justify-between px-2.5 py-1 rounded-lg ${isCurrent ? 'bg-slate-800/90' : 'bg-slate-900/50'}">
-                    <span class="font-mono-tech text-xs text-slate-300">PIN ${p.pin} <span class="text-slate-500">(${WIRES[p.wireA].short})</span></span>
+                  <div class="flex items-center justify-between px-2 py-1 rounded-lg ${isCurrent ? 'bg-slate-800/90' : 'bg-slate-900/50'}">
+                    <span class="font-mono-tech text-[10px] sm:text-[11px] text-slate-300">P${p.pin} <span class="text-slate-500">(${WIRES[p.wireA].short})</span></span>
                     <span class="w-3.5 h-3.5 rounded-full transition-all ${ledClass}"></span>
                   </div>
                 `;
@@ -2294,19 +2548,19 @@
             </div>
           </div>
 
-          <div class="bg-[#0e131a] border-2 border-slate-700 rounded-2xl p-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-              <span class="font-mono-tech text-xs font-bold text-amber-400">${order.ends.length > 1 ? 'REMOTE (END B)' : `REF (${order.ends[0]})`}</span>
+          <div class="bg-[#0e131a] border-2 border-slate-700 rounded-2xl p-2.5 sm:p-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+              <span class="font-mono-tech text-[10px] sm:text-xs font-bold text-amber-400">${order.ends.length > 1 ? 'REMOTE (B)' : `REF (${order.ends[0]})`}</span>
               <span class="w-2.5 h-2.5 rounded-full led-amber-on"></span>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               ${diag.pinStatus.map((p, idx) => {
                 const lit = idx <= activePin;
                 const isCurrent = idx === activePin;
                 const ledClass = !lit ? 'bg-slate-800' : (p.ok ? 'led-green-on' : 'led-red-on');
                 return `
-                  <div class="flex items-center justify-between px-2.5 py-1 rounded-lg ${isCurrent ? 'bg-slate-800/90' : 'bg-slate-900/50'}">
-                    <span class="font-mono-tech text-xs text-slate-300">PIN ${p.pin} <span class="text-slate-500">(${WIRES[p.wireB].short})</span></span>
+                  <div class="flex items-center justify-between px-2 py-1 rounded-lg ${isCurrent ? 'bg-slate-800/90' : 'bg-slate-900/50'}">
+                    <span class="font-mono-tech text-[10px] sm:text-[11px] text-slate-300">P${p.pin} <span class="text-slate-500">(${WIRES[p.wireB].short})</span></span>
                     <span class="w-3.5 h-3.5 rounded-full transition-all ${ledClass}"></span>
                   </div>
                 `;
@@ -2330,17 +2584,17 @@
       }
 
       if (end.step === 1) {
-        area.innerHTML = `<button onclick="handleStripAction()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Strip Jacket →</button>`;
+        area.innerHTML = `<button onclick="handleStripAction()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Strip Jacket →</button>`;
       } else if (end.step === 2) {
-        area.innerHTML = `<button onclick="untwistAllPairsShortcut()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Untwist All Pairs →</button>`;
+        area.innerHTML = `<button onclick="untwistAllPairsShortcut()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Untwist All Pairs →</button>`;
       } else if (end.step === 3) {
-        area.innerHTML = `<button onclick="confirmPinoutOrder()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Confirm Pinout Order →</button>`;
+        area.innerHTML = `<button onclick="confirmPinoutOrder()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Confirm Pinout →</button>`;
       } else if (end.step === 4) {
-        area.innerHTML = `<button onclick="handleTrimWires()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs sm:text-sm shadow-lg transition">Flush Trim Wires →</button>`;
+        area.innerHTML = `<button onclick="handleTrimWires()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs sm:text-sm shadow-lg transition">Flush Trim Wires →</button>`;
       } else if (end.step === 5) {
-        area.innerHTML = `<button onclick="handleInsertPlug()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Slide RJ45 Plug →</button>`;
+        area.innerHTML = `<button onclick="handleInsertPlug()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition">Slide RJ45 Plug →</button>`;
       } else if (end.step === 6) {
-        area.innerHTML = `<button onclick="handleCrimpPlug()" class="px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs sm:text-sm shadow-lg transition">Crimp Connector ⚡</button>`;
+        area.innerHTML = `<button onclick="handleCrimpPlug()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs sm:text-sm shadow-lg transition">Crimp Connector ⚡</button>`;
       } else {
         area.innerHTML = '';
       }
@@ -2355,9 +2609,9 @@
         el.innerHTML = STANDARDS[stdKey].map((code, idx) => {
           const w = WIRES[code];
           return `
-            <li class="flex items-center gap-2 bg-slate-900/90 px-2 py-1 rounded border border-slate-800/80">
-              <span class="text-slate-400 w-5">${idx + 1}.</span>
-              <span class="w-8 h-3 rounded-sm ${w.css} inline-block border border-black/30"></span>
+            <li class="flex items-center gap-2 bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+              <span class="text-slate-400 w-5 font-bold">${idx + 1}.</span>
+              <span class="w-8 h-3.5 rounded-sm ${w.css} inline-block border border-black/30"></span>
               <span class="text-slate-200">${w.name}</span>
             </li>
           `;
@@ -2365,19 +2619,6 @@
       };
       renderList('T568A', 'guide-t568a-list');
       renderList('T568B', 'guide-t568b-list');
-    }
-
-    function togglePinoutModal() {
-      SoundFX.playClick();
-      const modal = document.getElementById('pinout-modal');
-      const isHidden = modal.classList.contains('hidden');
-      if (isHidden) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      } else {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
     }
 
     function showToast(msg, type = 'info') {
@@ -2389,14 +2630,14 @@
         warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
         error: 'bg-rose-950/95 border-rose-500/60 text-rose-200'
       };
-      toast.className = `px-4 py-2 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl backdrop-blur transition-all duration-300 text-center ${styles[type] || styles.info}`;
       toast.textContent = msg;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 300);
-      }, 2800);
+      }, 2500);
     }
 
     window.onload = initGame;
