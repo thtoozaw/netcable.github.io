@@ -216,10 +216,10 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="comms-speaker" class="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-sky-400">MARCUS VANCE • LEAD TECH</span>
+            <span id="comms-speaker" class="text-[11px] font-mono-tech font-bold uppercase tracking-wider text-sky-400">MR. AUNG KYAW SOE • SENIOR FIELD LEAD</span>
             <span id="hazard-pill" class="hidden text-[10px] font-mono-tech px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">⚡ 90W PoE++ LIVE LINE</span>
           </div>
-          <p id="comms-message" class="text-xs text-slate-200 truncate sm:whitespace-normal">"Welcome to Apex Cabling! Let's get Bayside Dental's exam room back online cleanly."</p>
+          <p id="comms-message" class="text-xs text-slate-200 truncate sm:whitespace-normal">"Welcome to Hornbill Myanmar! Let's get Bayside Dental's exam room back online cleanly."</p>
         </div>
       </div>
 
@@ -381,7 +381,7 @@
             <h3 id="brief-title" class="text-lg font-extrabold text-white">Bayside Dental Clinic</h3>
             <span id="brief-spec-pill" class="text-xs font-mono-tech font-bold px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">END A: T568B</span>
           </div>
-          <div id="brief-speaker-role" class="text-xs font-mono-tech text-sky-400 mb-2">DISPATCHER: MARCUS VANCE (SENIOR LEAD TECH)</div>
+          <div id="brief-speaker-role" class="text-xs font-mono-tech text-sky-400 mb-2">DISPATCHER: MR. AUNG KYAW SOE (SENIOR FIELD LEAD / CHIEF INSTRUCTOR)</div>
           <p id="brief-story" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
           <div id="brief-hazard-box" class="hidden mt-3 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200"></div>
         </div>
@@ -714,14 +714,14 @@
     // =========================================================================
     const CHARACTERS = {
       marcus: {
-        name: 'Marcus Vance',
-        role: 'Senior Lead Technician • Apex Cabling',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="24" r="12" fill="#f1c27d"/><path d="M20 22c0-8 24-8 24 0" fill="#334155"/><path d="M14 58c2-12 34-12 36 0" fill="#0284c7"/><rect x="24" y="21" width="6" height="3" rx="1" fill="#0f172a"/><rect x="34" y="21" width="6" height="3" rx="1" fill="#0f172a"/></svg>`
+        name: 'Mr. Aung Kyaw Soe',
+        role: 'Senior Field Lead / Chief Instructor • Hornbill Myanmar',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="24" r="12" fill="#e5b887"/><path d="M20 22c0-8 24-8 24 0" fill="#1e293b"/><path d="M14 58c2-12 34-12 36 0" fill="#0284c7"/><rect x="24" y="21" width="6" height="3" rx="1" fill="#0f172a"/><rect x="34" y="21" width="6" height="3" rx="1" fill="#0f172a"/></svg>`
       },
       elena: {
-        name: 'Elena Chen',
-        role: 'Apex Dispatch Director',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="25" r="11" fill="#ffdbac"/><path d="M19 25c0-11 26-11 26 0v10h-3V25H22v10h-3z" fill="#0f172a"/><path d="M14 58c3-13 33-13 36 0" fill="#059669"/></svg>`
+        name: 'Mr. Tin Htoo Zaw',
+        role: 'Director of Engineering / Chief Network Architect • Hornbill Myanmar',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="25" r="11" fill="#e8be92"/><path d="M21 21c1-8 21-8 22 0v3H21z" fill="#0f172a"/><path d="M14 58c3-13 33-13 36 0" fill="#059669"/><rect x="24" y="22" width="6" height="2.5" rx="1" fill="#0f172a"/><rect x="34" y="22" width="6" height="2.5" rx="1" fill="#0f172a"/></svg>`
       },
       novak: {
         name: 'Victor Novak',
@@ -760,8 +760,8 @@
         speaker: 'marcus',
         ends: ['T568B'],
         hazard: null,
-        story: 'Welcome to Apex Cabling! Dr. Patel’s main X-ray workstation lost link right before morning patients arrive. Strip the Cat6 jacket cleanly and terminate End A to commercial T568B standard.',
-        commsStart: '"Remember: set stripper blade depth to 4–6 so you never nick the copper pairs."',
+        story: 'Welcome to Hornbill Myanmar Field Operations! Dr. Patel’s main X-ray workstation lost link right before morning patients arrive. Strip the Cat6 jacket cleanly and terminate End A to commercial T568B standard.',
+        commsStart: '"Welcome to Hornbill Myanmar! Set stripper blade depth to 4–6 so you never nick the copper pairs."',
         baseReward: 300
       },
       {
@@ -772,7 +772,7 @@
         speaker: 'elena',
         ends: ['T568A'],
         hazard: null,
-        story: 'City Hall IT mandates legacy TIA/EIA-568A pinouts across all municipal floor drops. Swap the Green and Orange pairs accurately to pass the inspector’s wiremap check.',
+        story: 'City Hall IT mandates legacy TIA/EIA-568A pinouts across all municipal floor drops. Mr. Tin Htoo Zaw has assigned Hornbill Myanmar to swap the Green and Orange pairs accurately to pass the inspector’s wiremap check.',
         commsStart: '"Watch your pinout closely—T568A starts with White/Green and Green on Pins 1 and 2!"',
         baseReward: 350
       },
@@ -784,7 +784,7 @@
         speaker: 'novak',
         ends: ['T568A', 'T568B'],
         hazard: '🔒 DUAL-END CROSSOVER TRUNK',
-        story: 'We are linking two isolated hardware security modules directly without an uplink switch. Build a full dual-ended Crossover jumper: End A wired T568A, End B wired T568B.',
+        story: 'We are linking two isolated hardware security modules directly without an uplink switch. Hornbill Myanmar needs a full dual-ended Crossover jumper: End A wired T568A, End B wired T568B.',
         commsStart: '"Zero room for error inside the vault. End A gets T568A, End B gets T568B."',
         baseReward: 550
       },
@@ -809,7 +809,7 @@
         ends: ['T568B'],
         hazard: '🔍 SPLIT-PAIR CROSSTALK FAULT',
         forensicIntro: true,
-        story: 'Signal packet loss on Track 4 telemetry hit 68%! Someone wired Pins 3 & 6 across separate twisted pairs (a classic Split Pair). Inspect the faulty plug, then crimp a clean T568B lead.',
+        story: 'Signal packet loss on Track 4 telemetry hit 68%! Someone wired Pins 3 & 6 across separate twisted pairs (a classic Split Pair). Inspect the faulty plug, then crimp a clean T568B lead for Hornbill Myanmar.',
         commsStart: '"Pins 3 and 6 must belong to the same twisted pair! Diagnose the fault and rebuild it right."',
         baseReward: 600
       },
@@ -822,7 +822,7 @@
         ends: ['T568B', 'T568B'],
         hazard: '🛰️ SATELLITE PASS TELEMETRY UPLINK',
         story: 'Final qualification run! Terminate a mission-critical dual-ended Cat6 T568B trunk connecting the dish tracking computer to Mission Control before the LEO satellite window opens.',
-        commsStart: '"Complete this dual-end certification cleanly and you earn your Master Cabler credential!"',
+        commsStart: '"Complete this dual-end certification cleanly and you earn your Hornbill Myanmar Master Cabler credential!"',
         baseReward: 800
       }
     ];
@@ -1714,7 +1714,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#d4af37';
       ctx.font = '700 22px "JetBrains Mono", monospace';
-      ctx.fillText('APEX CABLING & NETWORK INFRASTRUCTURE GUILD', W / 2, 224);
+      ctx.fillText('HORNBILL MYANMAR CABLING & NETWORK INFRASTRUCTURE GUILD', W / 2, 224);
 
       ctx.fillStyle = '#f8fafc';
       ctx.font = '800 54px "Cinzel", Georgia, serif';
@@ -1813,24 +1813,24 @@
       });
 
       // 7. Signatures & Gold Foil Seal
-      // Left Signature: Marcus Vance
+      // Left Signature: Mr. Aung Kyaw Soe
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(210, 965);
-      ctx.lineTo(540, 965);
+      ctx.moveTo(190, 965);
+      ctx.lineTo(560, 965);
       ctx.stroke();
 
       ctx.fillStyle = '#facc15';
-      ctx.font = 'italic 34px "Playfair Display", Georgia, serif';
-      ctx.fillText('Marcus Vance', 375, 950);
+      ctx.font = 'italic 30px "Playfair Display", Georgia, serif';
+      ctx.fillText('Mr. Aung Kyaw Soe', 375, 950);
 
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 16px "Inter", sans-serif';
-      ctx.fillText('MARCUS VANCE', 375, 992);
+      ctx.font = '700 15px "Inter", sans-serif';
+      ctx.fillText('MR. AUNG KYAW SOE', 375, 992);
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 14px "JetBrains Mono", monospace';
-      ctx.fillText('Senior Lead Field Technician', 375, 1014);
+      ctx.font = '500 13px "JetBrains Mono", monospace';
+      ctx.fillText('Senior Field Lead / Chief Instructor', 375, 1014);
 
       // Center Gold Foil Seal + Ribbons
       const sealX = W / 2;
@@ -1885,29 +1885,29 @@
       ctx.font = '700 12px "JetBrains Mono", monospace';
       ctx.fillText('VERIFIED', sealX, sealY + 12);
 
-      // Right Signature: Elena Chen
+      // Right Signature: Mr. Tin Htoo Zaw
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(W - 540, 965);
-      ctx.lineTo(W - 210, 965);
+      ctx.moveTo(W - 560, 965);
+      ctx.lineTo(W - 190, 965);
       ctx.stroke();
 
       ctx.fillStyle = '#facc15';
-      ctx.font = 'italic 34px "Playfair Display", Georgia, serif';
-      ctx.fillText('Elena Chen', W - 375, 950);
+      ctx.font = 'italic 30px "Playfair Display", Georgia, serif';
+      ctx.fillText('Mr. Tin Htoo Zaw', W - 375, 950);
 
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 16px "Inter", sans-serif';
-      ctx.fillText('ELENA CHEN', W - 375, 992);
+      ctx.font = '700 15px "Inter", sans-serif';
+      ctx.fillText('MR. TIN HTOO ZAW', W - 375, 992);
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 14px "JetBrains Mono", monospace';
-      ctx.fillText('Apex Dispatch Director', W - 375, 1014);
+      ctx.font = '500 13px "JetBrains Mono", monospace';
+      ctx.fillText('Director of Engineering / Chief Network Architect', W - 375, 1014);
 
       // Bottom Credential Verification ID
       ctx.fillStyle = '#64748b';
       ctx.font = '600 14px "JetBrains Mono", monospace';
-      ctx.fillText(`CREDENTIAL ID: ${state.credentialId}   •   NETCRIMP PRO: WIRE THE WORLD CERTIFICATION REGISTRY`, W / 2, H - 68);
+      ctx.fillText(`CREDENTIAL ID: ${state.credentialId}   •   HORNBILL MYANMAR • NETCRIMP PRO CERTIFICATION REGISTRY`, W / 2, H - 68);
     }
 
     function downloadCertificatePNG() {
@@ -1938,7 +1938,7 @@
     function getShareSummaryText() {
       const rank = getCurrentRank();
       const chaptersDone = state.completedChapters.filter(Boolean).length;
-      return `🏅 Official Master Cabler Certification — NetCrimp Pro: Wire the World!\n` +
+      return `🏅 Official Master Cabler Certification — Hornbill Myanmar (NetCrimp Pro: Wire the World)!\n` +
         `👤 Technician: ${state.technicianName} (${state.technicianBadge})\n` +
         `🏆 Rank: ${rank} | Score: ${state.score.toLocaleString()} PTS (${chaptersDone}/6 Chapters)\n` +
         `✅ Standards: ANSI/TIA-568-D (T568A & T568B), Crossover Trunking, 90W PoE++, Split-Pair TDR Forensics\n` +
